@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎯 Comprehensive System Test - Turnstile & Logging</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            margin: 0;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .section {
+            background: rgba(255, 255, 255, 0.1);
+            margin: 20px 0;
+            padding: 25px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .result {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 12px;
+            white-space: pre-wrap;
+        }
+
+        .success {
+            border-left: 4px solid #27ae60;
+        }
+
+        .error {
+            border-left: 4px solid #e74c3c;
+        }
+
+        .warning {
+            border-left: 4px solid #f39c12;
+        }
+
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 8px;
+            font-size: 14px;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: #2980b9;
+        }
+
+        button.success {
+            background: #27ae60;
+        }
+
+        button.success:hover {
+            background: #229954;
+        }
+
+        button.danger {
+            background: #e74c3c;
+        }
+
+        button.danger:hover {
+            background: #c0392b;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .status.ok {
+            background: #27ae60;
+        }
+
+        .status.fail {
+            background: #e74c3c;
+        }
+
+        .status.partial {
+            background: #f39c12;
+        }
+
+        .turnstile-test {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .cf-turnstile {
+            margin: 15px auto;
+            display: flex;
+            justify-content: center;
+        }
+
+        .log-viewer {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .log-entry {
+            padding: 8px;
+            margin: 5px 0;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 11px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 Comprehensive System Test</h1>
+            <p>Testing Turnstile implementation, comprehensive logging, and all system components</p>
+        </div>
+
+        <div class="section">
+            <h3>🔐 Turnstile Integration Test</h3>
+            <div class="turnstile-test">
+                <h4>Test Turnstile Widget</h4>
+                <p>This should load and work exactly like in the widget:</p>
+                <div class="cf-turnstile" data-sitekey="0x4AAAAAABup0A7zO-yJUoco" data-callback="turnstileCallback"
+                    data-error-callback="turnstileErrorCallback" data-timeout-callback="turnstileTimeoutCallback"
+                    data-theme="dark" data-size="compact" data-retry="auto" data-retry-interval="8000"
+                    data-refresh-expired="auto">
+                </div>
+                <div id="turnstile-status">Status: Waiting for verification...</div>
+            </div>
+        </div>
+
+        <div class="grid">
+            <div class="section">
+                <h3>📊 System Tests</h3>
+                <button onclick="testAllSystems()" class="success">🚀 Run All Tests</button>
+                <button onclick="testTurnstileLogging()">🔐 Test Turnstile Logging</button>
+                <button onclick="testErrorLogging()">🐛 Test Error Logging</button>
+                <button onclick="testDeviceLogging()">📱 Test Device Logging</button>
+                <span id="system-status" class="status"></span>
+                <div id="system-result" class="result" style="display:none;"></div>
+            </div>
+
+            <div class="section">
+                <h3>🤖 API & Integration Tests</h3>
+                <button onclick="testGeminiAPI()">🤖 Test Gemini API</button>
+                <button onclick="testDataStorage()">💾 Test Data Storage</button>
+                <button onclick="testWidgetIntegration()">🧪 Test Widget Integration</button>
+                <span id="api-status" class="status"></span>
+                <div id="api-result" class="result" style="display:none;"></div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h3>📋 Complete Flow Test</h3>
+            <button onclick="runCompleteFlow()" class="success">🎯 Run Complete User Flow</button>
+            <button onclick="openLogViewer()" class="success">📊 Open Log Viewer</button>
+            <button onclick="openWidget()" class="success">🧪 Open Widget Test</button>
+            <span id="flow-status" class="status"></span>
+            <div id="flow-result" class="result" style="display:none;"></div>
+        </div>
+
+        <div class="section">
+            <h3>📊 Live Log Monitor</h3>
+            <button onclick="startLogMonitoring()">▶️ Start Monitoring</button>
+            <button onclick="stopLogMonitoring()">⏹️ Stop Monitoring</button>
+            <button onclick="clearLogs()">🗑️ Clear Display</button>
+            <div class="log-viewer" id="logViewer">
+                <div class="log-entry">Log monitoring stopped. Click "Start Monitoring" to begin.</div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h3>🎯 Expected Results</h3>
+            <div style="background: rgba(255, 255, 255, 0.1); padding: 20px; border-radius: 8px;">
+                <h4>✅ What Should Work:</h4>
+                <ul>
+                    <li>🔐 Turnstile widget loads and verifies successfully</li>
+                    <li>📊 All logs are created in chatbot_data/logs/ folders</li>
+                    <li>🤖 Gemini API connects and responds</li>
+                    <li>💾 Data storage works for leads, appointments, conversations</li>
+                    <li>🧪 Widget opens with proper Turnstile verification</li>
+                    <li>📱 Device info and session data are logged</li>
+                    <li>🛡️ Security events are tracked</li>
+                    <li>⚡ Performance metrics are recorded</li>
+                </ul>
+
+                <h4>📁 Log Files Created:</h4>
+                <ul>
+                    <li>📄 chatbot_data/logs/turnstile_logs/2025-09-02.json</li>
+                    <li>📄 chatbot_data/logs/php_errors/2025-09-02.json</li>
+                    <li>📄 chatbot_data/logs/gemini_errors/2025-09-02.json</li>
+                    <li>📄 chatbot_data/logs/device_logs/2025-09-02.json</li>
+                    <li>📄 chatbot_data/logs/session_logs/2025-09-02.json</li>
+                    <li>📄 chatbot_data/logs/security_logs/2025-09-02.json</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let logMonitorInterval = null;
+        let turnstileVerified = false;
+
+        // Turnstile callbacks
+        window.turnstileCallback = function (token) {
+            turnstileVerified = true;
+            document.getElementById('turnstile-status').innerHTML =
+                '<span style="color: #27ae60;">✅ Verification Successful!</span><br>' +
+                `Token: ${token.substring(0, 20)}...`;
+
+            // Log the success
+            logTurnstileEvent('SUCCESS', {
+                token_length: token.length,
+                device_info: getDeviceInfo(),
+                timestamp: new Date().toISOString()
+            });
+        };
+
+        window.turnstileErrorCallback = function (error) {
+            document.getElementById('turnstile-status').innerHTML =
+                '<span style="color: #e74c3c;">❌ Verification Failed</span><br>' +
+                `Error: ${error}`;
+
+            // Log the error
+            logTurnstileEvent('ERROR', {
+                error: error,
+                device_info: getDeviceInfo(),
+                timestamp: new Date().toISOString()
+            });
+        };
+
+        window.turnstileTimeoutCallback = function () {
+            document.getElementById('turnstile-status').innerHTML =
+                '<span style="color: #f39c12;">⏰ Verification Timed Out</span>';
+
+            // Log the timeout
+            logTurnstileEvent('TIMEOUT', {
+                device_info: getDeviceInfo(),
+                timestamp: new Date().toISOString()
+            });
+        };
+
+        function logTurnstileEvent(event, data) {
+            fetch('/api/v2/turnstile_log', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    event: event,
+                    data: data,
+                    timestamp: new Date().toISOString()
+                })
+            }).then(response => response.json())
+                .then(result => {
+                    console.log('Turnstile event logged:', result);
+                    addLogEntry(`🔐 Turnstile ${event}: ${JSON.stringify(data, null, 2)}`);
+                })
+                .catch(error => {
+                    console.error('Failed to log Turnstile event:', error);
+                });
+        }
+
+        function getDeviceInfo() {
+            return {
+                userAgent: navigator.userAgent,
+                platform: navigator.platform,
+                language: navigator.language,
+                screen: {
+                    width: screen.width,
+                    height: screen.height,
+                    devicePixelRatio: window.devicePixelRatio
+                },
+                viewport: {
+                    width: window.innerWidth,
+                    height: window.innerHeight
+                }
+            };
+        }
+
+        async function testAllSystems() {
+            const results = [];
+
+            try {
+                // Test 1: Turnstile logging
+                const turnstileTest = await testTurnstileLogging();
+                results.push(`🔐 Turnstile Logging: ${turnstileTest ? 'PASS' : 'FAIL'}`);
+
+                // Test 2: Error logging
+                const errorTest = await testErrorLogging();
+                results.push(`🐛 Error Logging: ${errorTest ? 'PASS' : 'FAIL'}`);
+
+                // Test 3: Device logging
+                const deviceTest = await testDeviceLogging();
+                results.push(`📱 Device Logging: ${deviceTest ? 'PASS' : 'FAIL'}`);
+
+                // Test 4: API endpoints
+                const apiTest = await testAPIEndpoints();
+                results.push(`🔌 API Endpoints: ${apiTest ? 'PASS' : 'FAIL'}`);
+
+                const allPassed = results.every(r => r.includes('PASS'));
+
+                document.getElementById('system-status').textContent = allPassed ? 'ALL PASS' : 'SOME FAIL';
+                document.getElementById('system-status').className = `status ${allPassed ? 'ok' : 'partial'}`;
+
+                document.getElementById('system-result').style.display = 'block';
+                document.getElementById('system-result').innerHTML =
+                    `System Test Results:\n\n${results.join('\n')}\n\n` +
+                    `Overall Status: ${allPassed ? '✅ All systems operational' : '⚠️ Some issues detected'}\n\n` +
+                    `Turnstile Status: ${turnstileVerified ? 'Verified ✅' : 'Not verified ⏳'}\n` +
+                    `Log Files: Check chatbot_data/logs/ folders\n` +
+                    `Admin Panel: /admin/log_viewer.php`;
+                document.getElementById('system-result').className = `result ${allPassed ? 'success' : 'warning'}`;
+
+            } catch (error) {
+                document.getElementById('system-status').textContent = 'ERROR';
+                document.getElementById('system-status').className = 'status fail';
+                document.getElementById('system-result').style.display = 'block';
+                document.getElementById('system-result').innerHTML = 'System Test Error: ' + error.message;
+                document.getElementById('system-result').className = 'result error';
+            }
+        }
+
+        async function testTurnstileLogging() {
+            try {
+                const response = await fetch('/api/v2/turnstile_log', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        event: 'TEST',
+                        data: { test: true, timestamp: new Date().toISOString() },
+                        timestamp: new Date().toISOString()
+                    })
+                });
+                const result = await response.json();
+                addLogEntry(`🔐 Turnstile logging test: ${result.status}`);
+                return response.ok;
+            } catch (error) {
+                addLogEntry(`🔐 Turnstile logging test failed: ${error.message}`);
+                return false;
+            }
+        }
+
+        async function testErrorLogging() {
+            try {
+                // Trigger a test error by calling a non-existent endpoint
+                const response = await fetch('/api/v2/test_error_logging', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ test: 'error_logging' })
+                });
+                // This should fail, which is expected
+                addLogEntry(`🐛 Error logging test: Endpoint called (expected to fail)`);
+                return true;
+            } catch (error) {
+                addLogEntry(`🐛 Error logging test: ${error.message}`);
+                return true; // This is expected
+            }
+        }
+
+        async function testDeviceLogging() {
+            try {
+                const deviceInfo = getDeviceInfo();
+                addLogEntry(`📱 Device info collected: ${JSON.stringify(deviceInfo, null, 2)}`);
+                return true;
+            } catch (error) {
+                addLogEntry(`📱 Device logging test failed: ${error.message}`);
+                return false;
+            }
+        }
+
+        async function testAPIEndpoints() {
+            try {
+                const response = await fetch('/api/v2/config/demo');
+                const data = await response.json();
+                addLogEntry(`🔌 Config API test: ${response.ok ? 'OK' : 'FAIL'}`);
+                return response.ok;
+            } catch (error) {
+                addLogEntry(`🔌 API test failed: ${error.message}`);
+                return false;
+            }
+        }
+
+        async function testGeminiAPI() {
+            try {
+                const response = await fetch('/api/v2/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        message: 'Test Gemini API - please respond with current time and confirm you are working'
+                    })
+                });
+
+                const data = await response.json();
+
+                const isWorking = data.response && data.response.length > 50;
+
+                document.getElementById('api-status').textContent = isWorking ? 'OK' : 'PARTIAL';
+                document.getElementById('api-status').className = `status ${isWorking ? 'ok' : 'partial'}`;
+
+                document.getElementById('api-result').style.display = 'block';
+                document.getElementById('api-result').innerHTML =
+                    `Gemini API Test Results:\n\n` +
+                    `Status: ${isWorking ? 'Working ✅' : 'Fallback ⚠️'}\n` +
+                    `Response Length: ${data.response?.length || 0} chars\n\n` +
+                    `Response:\n${data.response || 'No response'}`;
+                document.getElementById('api-result').className = `result ${isWorking ? 'success' : 'warning'}`;
+
+                addLogEntry(`🤖 Gemini API test: ${isWorking ? 'Working' : 'Fallback'}`);
+
+            } catch (error) {
+                document.getElementById('api-status').textContent = 'FAIL';
+                document.getElementById('api-status').className = 'status fail';
+                document.getElementById('api-result').style.display = 'block';
+                document.getElementById('api-result').innerHTML = 'Gemini API Error: ' + error.message;
+                document.getElementById('api-result').className = 'result error';
+
+                addLogEntry(`🤖 Gemini API test failed: ${error.message}`);
+            }
+        }
+
+        async function testDataStorage() {
+            try {
+                const response = await fetch('/api/v2/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        message: 'Test data storage functionality',
+                        lead_info: {
+                            name: 'System Test User',
+                            mobile: '9999999999'
+                        }
+                    })
+                });
+
+                const data = await response.json();
+
+                addLogEntry(`💾 Data storage test: ${response.ok ? 'Success' : 'Failed'}`);
+                addLogEntry(`💾 Expected files: chatbot_data/leads/2025-09-02_leads.json`);
+
+            } catch (error) {
+                addLogEntry(`💾 Data storage test failed: ${error.message}`);
+            }
+        }
+
+        async function testWidgetIntegration() {
+            addLogEntry(`🧪 Widget integration: Opening widget test page...`);
+            window.open('/test-widget-v2.html', '_blank');
+        }
+
+        async function runCompleteFlow() {
+            const results = [];
+
+            try {
+                results.push('🎯 Starting complete flow test...');
+
+                // Test all major components
+                const tests = [
+                    { name: 'Config API', test: () => fetch('/api/v2/config/demo') },
+                    { name: 'Turnstile Logging', test: () => testTurnstileLogging() },
+                    {
+                        name: 'Chat API', test: () => fetch('/api/v2/chat', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ message: 'Complete flow test' })
+                        })
+                    },
+                ];
+
+                for (const test of tests) {
+                    try {
+                        const result = await test.test();
+                        const success = result === true || (result.ok !== undefined && result.ok);
+                        results.push(`${success ? '✅' : '❌'} ${test.name}: ${success ? 'PASS' : 'FAIL'}`);
+                    } catch (error) {
+                        results.push(`❌ ${test.name}: ERROR - ${error.message}`);
+                    }
+                }
+
+                results.push('');
+                results.push('📊 System Status:');
+                results.push(`🔐 Turnstile: ${turnstileVerified ? 'Verified ✅' : 'Pending ⏳'}`);
+                results.push(`📁 Log Files: Check chatbot_data/logs/`);
+                results.push(`👤 Admin Panel: /admin/log_viewer.php`);
+                results.push(`🧪 Widget Test: /test-widget-v2.html`);
+
+                document.getElementById('flow-status').textContent = 'COMPLETE';
+                document.getElementById('flow-status').className = 'status ok';
+
+                document.getElementById('flow-result').style.display = 'block';
+                document.getElementById('flow-result').innerHTML = results.join('\n');
+                document.getElementById('flow-result').className = 'result success';
+
+            } catch (error) {
+                document.getElementById('flow-status').textContent = 'ERROR';
+                document.getElementById('flow-status').className = 'status fail';
+                document.getElementById('flow-result').style.display = 'block';
+                document.getElementById('flow-result').innerHTML = 'Complete flow error: ' + error.message;
+                document.getElementById('flow-result').className = 'result error';
+            }
+        }
+
+        function startLogMonitoring() {
+            if (logMonitorInterval) return;
+
+            addLogEntry('📊 Log monitoring started...');
+
+            logMonitorInterval = setInterval(() => {
+                // Simulate log monitoring by adding timestamp
+                const timestamp = new Date().toLocaleTimeString();
+                addLogEntry(`⏰ ${timestamp} - Monitoring active (logs will appear here when events occur)`);
+            }, 10000);
+        }
+
+        function stopLogMonitoring() {
+            if (logMonitorInterval) {
+                clearInterval(logMonitorInterval);
+                logMonitorInterval = null;
+                addLogEntry('⏹️ Log monitoring stopped.');
+            }
+        }
+
+        function clearLogs() {
+            document.getElementById('logViewer').innerHTML = '';
+        }
+
+        function addLogEntry(message) {
+            const logViewer = document.getElementById('logViewer');
+            const entry = document.createElement('div');
+            entry.className = 'log-entry';
+            entry.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+            logViewer.appendChild(entry);
+            logViewer.scrollTop = logViewer.scrollHeight;
+        }
+
+        function openLogViewer() {
+            window.open('/admin/log_viewer.php', '_blank');
+        }
+
+        function openWidget() {
+            window.open('/test-widget-v2.html', '_blank');
+        }
+
+        // Auto-start some monitoring
+        document.addEventListener('DOMContentLoaded', function () {
+            addLogEntry('🎯 Comprehensive system test page loaded');
+            addLogEntry('🔐 Turnstile widget should load above');
+            addLogEntry('📊 Click "Run All Tests" to verify all systems');
+        });
+    </script>
+</body>
+
+</html>

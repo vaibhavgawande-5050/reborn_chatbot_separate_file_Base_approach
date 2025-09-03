@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔧 Comprehensive Fix Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #1a1a1a;
+            color: white;
+            padding: 20px;
+            margin: 0;
+        }
+
+        .test-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .test-section {
+            background: #2d2d2d;
+            margin: 20px 0;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #3498db;
+        }
+
+        .test-result {
+            background: #1e1e1e;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 12px;
+        }
+
+        .success {
+            border-left: 4px solid #27ae60;
+        }
+
+        .error {
+            border-left: 4px solid #e74c3c;
+        }
+
+        .warning {
+            border-left: 4px solid #f39c12;
+        }
+
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+
+        button:hover {
+            background: #2980b9;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            margin-left: 10px;
+        }
+
+        .status.ok {
+            background: #27ae60;
+        }
+
+        .status.fail {
+            background: #e74c3c;
+        }
+
+        .status.partial {
+            background: #f39c12;
+        }
+
+        pre {
+            background: #0d1117;
+            padding: 10px;
+            border-radius: 5px;
+            overflow-x: auto;
+            font-size: 11px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="test-container">
+        <h1>🔧 Comprehensive System Fix Test</h1>
+        <p>Testing all identified issues and fixes</p>
+
+        <div class="test-section">
+            <h3>1. Turnstile Configuration Test</h3>
+            <button onclick="testTurnstileConfig()">Test Turnstile Config</button>
+            <span id="turnstile-status" class="status"></span>
+            <div id="turnstile-result" class="test-result" style="display:none;"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>2. Gemini API Endpoint Test</h3>
+            <button onclick="testGeminiAPI()">Test Gemini API</button>
+            <span id="gemini-status" class="status"></span>
+            <div id="gemini-result" class="test-result" style="display:none;"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>3. Data Storage Test</h3>
+            <button onclick="testDataStorage()">Test Lead Storage</button>
+            <button onclick="testAppointmentStorage()">Test Appointment Storage</button>
+            <span id="storage-status" class="status"></span>
+            <div id="storage-result" class="test-result" style="display:none;"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>4. Data Integration Test</h3>
+            <button onclick="testDataIntegration()">Test Data.json Loading</button>
+            <span id="data-status" class="status"></span>
+            <div id="data-result" class="test-result" style="display:none;"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>5. Complete Flow Test</h3>
+            <button onclick="testCompleteFlow()">Test Complete User Flow</button>
+            <span id="flow-status" class="status"></span>
+            <div id="flow-result" class="test-result" style="display:none;"></div>
+        </div>
+    </div>
+
+    <script>
+        async function testTurnstileConfig() {
+            try {
+                const response = await fetch('/api/v2/config/demo');
+                const data = await response.json();
+
+                const hasTurnstile = data.turnstile && data.turnstile.site_key;
+
+                document.getElementById('turnstile-status').textContent = hasTurnstile ? 'OK' : 'FAIL';
+                document.getElementById('turnstile-status').className = `status ${hasTurnstile ? 'ok' : 'fail'}`;
+
+                document.getElementById('turnstile-result').style.display = 'block';
+                document.getElementById('turnstile-result').innerHTML =
+                    `Turnstile Config: ${hasTurnstile ? 'Found' : 'Missing'}\n` +
+                    `Site Key: ${data.turnstile?.site_key || 'Not found'}\n\n` +
+                    `Full Response:\n${JSON.stringify(data, null, 2)}`;
+                document.getElementById('turnstile-result').className = `test-result ${hasTurnstile ? 'success' : 'error'}`;
+            } catch (error) {
+                document.getElementById('turnstile-status').textContent = 'FAIL';
+                document.getElementById('turnstile-status').className = 'status fail';
+                document.getElementById('turnstile-result').style.display = 'block';
+                document.getElementById('turnstile-result').innerHTML = 'Error: ' + error.message;
+                document.getElementById('turnstile-result').className = 'test-result error';
+            }
+        }
+
+        async function testGeminiAPI() {
+            try {
+                const response = await fetch('/api/v2/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        message: 'Test Gemini API connection - please respond with current date and time'
+                    })
+                });
+
+                const data = await response.json();
+
+                // Check if it's a Gemini response (not fallback)
+                const isGeminiResponse = data.response &&
+                    !data.response.includes('**Hair Transplant at Reborn Clinics**') &&
+                    !data.response.includes('**Acne Treatment at Reborn Clinics**') &&
+                    data.response.length > 50;
+
+                document.getElementById('gemini-status').textContent = isGeminiResponse ? 'OK' : 'FALLBACK';
+                document.getElementById('gemini-status').className = `status ${isGeminiResponse ? 'ok' : 'partial'}`;
+
+                document.getElementById('gemini-result').style.display = 'block';
+                document.getElementById('gemini-result').innerHTML =
+                    `API Status: ${isGeminiResponse ? 'Gemini AI Connected' : 'Using Fallback'}\n` +
+                    `Response Length: ${data.response?.length || 0} chars\n\n` +
+                    `Response:\n${data.response || 'No response'}\n\n` +
+                    `Full Data:\n${JSON.stringify(data, null, 2)}`;
+                document.getElementById('gemini-result').className = `test-result ${isGeminiResponse ? 'success' : 'warning'}`;
+            } catch (error) {
+                document.getElementById('gemini-status').textContent = 'FAIL';
+                document.getElementById('gemini-status').className = 'status fail';
+                document.getElementById('gemini-result').style.display = 'block';
+                document.getElementById('gemini-result').innerHTML = 'Error: ' + error.message;
+                document.getElementById('gemini-result').className = 'test-result error';
+            }
+        }
+
+        async function testDataStorage() {
+            try {
+                const response = await fetch('/api/v2/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        message: 'Test storage functionality',
+                        lead_info: {
+                            name: 'Storage Test User',
+                            mobile: '9999999999',
+                            email: 'test@storage.com'
+                        }
+                    })
+                });
+
+                const data = await response.json();
+
+                document.getElementById('storage-status').textContent = response.ok ? 'OK' : 'FAIL';
+                document.getElementById('storage-status').className = `status ${response.ok ? 'ok' : 'fail'}`;
+
+                document.getElementById('storage-result').style.display = 'block';
+                document.getElementById('storage-result').innerHTML =
+                    `Storage Test: ${response.ok ? 'Completed' : 'Failed'}\n` +
+                    `Lead Info Sent: Storage Test User (9999999999)\n` +
+                    `Response: ${data.response || data.message || 'No response'}\n\n` +
+                    `Note: Check chatbot_data/leads/ folder for saved data\n` +
+                    `File should be: ${new Date().toISOString().split('T')[0]}_leads.json`;
+                document.getElementById('storage-result').className = `test-result ${response.ok ? 'success' : 'error'}`;
+            } catch (error) {
+                document.getElementById('storage-status').textContent = 'FAIL';
+                document.getElementById('storage-status').className = 'status fail';
+                document.getElementById('storage-result').style.display = 'block';
+                document.getElementById('storage-result').innerHTML = 'Error: ' + error.message;
+                document.getElementById('storage-result').className = 'test-result error';
+            }
+        }
+
+        async function testAppointmentStorage() {
+            try {
+                const response = await fetch('/api/v2/appointment', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        full_name: 'Appointment Test User',
+                        mobile: '8888888888',
+                        email: 'appointment@test.com',
+                        appointment_date: '2025-09-10',
+                        preferred_time: '10:00 AM'
+                    })
+                });
+
+                const data = await response.json();
+
+                document.getElementById('storage-status').textContent = response.ok ? 'OK' : 'FAIL';
+                document.getElementById('storage-status').className = `status ${response.ok ? 'ok' : 'fail'}`;
+
+                document.getElementById('storage-result').style.display = 'block';
+                document.getElementById('storage-result').innerHTML =
+                    `Appointment Test: ${response.ok ? 'Completed' : 'Failed'}\n` +
+                    `Appointment Data: Appointment Test User (8888888888)\n` +
+                    `Date: 2025-09-10 at 10:00 AM\n` +
+                    `Response: ${JSON.stringify(data, null, 2)}\n\n` +
+                    `Note: Check chatbot_data/appointments/ folder for saved data`;
+                document.getElementById('storage-result').className = `test-result ${response.ok ? 'success' : 'error'}`;
+            } catch (error) {
+                document.getElementById('storage-status').textContent = 'FAIL';
+                document.getElementById('storage-status').className = 'status fail';
+                document.getElementById('storage-result').style.display = 'block';
+                document.getElementById('storage-result').innerHTML = 'Error: ' + error.message;
+                document.getElementById('storage-result').className = 'test-result error';
+            }
+        }
+
+        async function testDataIntegration() {
+            try {
+                const response = await fetch('/api/v2/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: 'List all doctors with their specializations' })
+                });
+
+                const data = await response.json();
+
+                const hasDataIntegration = data.response && (
+                    data.response.includes('Dr. Shrikant Kogekar') ||
+                    data.response.includes('Dr. Anviti Gupta') ||
+                    data.response.includes('MBBS') ||
+                    data.response.includes('Dermatologist')
+                );
+
+                document.getElementById('data-status').textContent = hasDataIntegration ? 'OK' : 'PARTIAL';
+                document.getElementById('data-status').className = `status ${hasDataIntegration ? 'ok' : 'partial'}`;
+
+                document.getElementById('data-result').style.display = 'block';
+                document.getElementById('data-result').innerHTML =
+                    `Data Integration: ${hasDataIntegration ? 'Working' : 'Not detected'}\n` +
+                    `Doctor Names Found: ${hasDataIntegration ? 'Yes' : 'No'}\n\n` +
+                    `Response:\n${data.response || 'No response'}`;
+                document.getElementById('data-result').className = `test-result ${hasDataIntegration ? 'success' : 'warning'}`;
+            } catch (error) {
+                document.getElementById('data-status').textContent = 'FAIL';
+                document.getElementById('data-status').className = 'status fail';
+                document.getElementById('data-result').style.display = 'block';
+                document.getElementById('data-result').innerHTML = 'Error: ' + error.message;
+                document.getElementById('data-result').className = 'test-result error';
+            }
+        }
+
+        async function testCompleteFlow() {
+            const results = [];
+
+            try {
+                // Test 1: Config
+                const configResponse = await fetch('/api/v2/config/demo');
+                const configData = await configResponse.json();
+                results.push(`✅ Config API: ${configResponse.ok ? 'OK' : 'FAIL'}`);
+                results.push(`   Turnstile: ${configData.turnstile?.site_key ? 'Configured' : 'Missing'}`);
+
+                // Test 2: Chat with lead
+                const chatResponse = await fetch('/api/v2/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        message: 'I want to know about acne treatment options',
+                        lead_info: { name: 'Flow Test User', mobile: '7777777777' }
+                    })
+                });
+                const chatData = await chatResponse.json();
+                results.push(`✅ Chat API: ${chatResponse.ok ? 'OK' : 'FAIL'}`);
+                results.push(`   Response Length: ${chatData.response?.length || 0} chars`);
+                results.push(`   Personalized: ${chatData.personalized ? 'Yes' : 'No'}`);
+
+                // Test 3: Appointment
+                const appointmentResponse = await fetch('/api/v2/appointment', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        full_name: 'Flow Test Appointment',
+                        mobile: '6666666666',
+                        email: 'flow@test.com',
+                        appointment_date: '2025-09-15'
+                    })
+                });
+                const appointmentData = await appointmentResponse.json();
+                results.push(`✅ Appointment API: ${appointmentResponse.ok ? 'OK' : 'FAIL'}`);
+
+                const allPassed = configResponse.ok && chatResponse.ok && appointmentResponse.ok;
+
+                document.getElementById('flow-status').textContent = allPassed ? 'OK' : 'PARTIAL';
+                document.getElementById('flow-status').className = `status ${allPassed ? 'ok' : 'partial'}`;
+
+                document.getElementById('flow-result').style.display = 'block';
+                document.getElementById('flow-result').innerHTML =
+                    `Complete Flow Test Results:\n\n${results.join('\n')}\n\n` +
+                    `Overall Status: ${allPassed ? 'All systems working' : 'Some issues detected'}\n\n` +
+                    `Next Steps:\n` +
+                    `1. Check chatbot_data/ folders for saved files\n` +
+                    `2. Test widget at: /test-widget-v2.html\n` +
+                    `3. Verify Turnstile loads properly`;
+                document.getElementById('flow-result').className = `test-result ${allPassed ? 'success' : 'warning'}`;
+
+            } catch (error) {
+                document.getElementById('flow-status').textContent = 'FAIL';
+                document.getElementById('flow-status').className = 'status fail';
+                document.getElementById('flow-result').style.display = 'block';
+                document.getElementById('flow-result').innerHTML = 'Error: ' + error.message;
+                document.getElementById('flow-result').className = 'test-result error';
+            }
+        }
+
+        // Auto-run basic tests on page load
+        document.addEventListener('DOMContentLoaded', function () {
+            console.log('🔧 Comprehensive Fix Test Suite Loaded');
+            setTimeout(() => {
+                testTurnstileConfig();
+            }, 1000);
+        });
+    </script>
+</body>
+
+</html>

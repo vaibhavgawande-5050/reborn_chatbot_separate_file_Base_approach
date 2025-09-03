@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Widget Initialization Test</title>
+    <link rel="stylesheet" href="assets/v2/core.css">
+    <link rel="stylesheet" href="assets/v2/widget.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+
+        .test-panel {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .status {
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 4px;
+        }
+
+        .success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .info {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .btn {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+
+        .btn:hover {
+            background: #0056b3;
+        }
+
+        pre {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 4px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>🧪 Widget Initialization Test</h1>
+
+    <div class="test-panel">
+        <h3>📋 Initialization Status</h3>
+        <div id="status-container">
+            <div class="status info">⏳ Starting initialization test...</div>
+        </div>
+    </div>
+
+    <div class="test-panel">
+        <h3>🎮 Controls</h3>
+        <button class="btn" onclick="testWidgetOpen()">Open Widget</button>
+        <button class="btn" onclick="testWidgetClose()">Close Widget</button>
+        <button class="btn" onclick="testWidgetToggle()">Toggle Widget</button>
+        <button class="btn" onclick="showWidgetStatus()">Show Status</button>
+        <button class="btn" onclick="reloadTest()">Reload Test</button>
+    </div>
+
+    <div class="test-panel">
+        <h3>📊 Widget Status</h3>
+        <pre id="widget-status">Loading...</pre>
+    </div>
+
+    <!-- Widget Container -->
+    <div id="widget-container"></div>
+
+    <script>
+        let initializationSteps = [];
+
+        function addStatus(message, type = 'info') {
+            const container = document.getElementById('status-container');
+            const status = document.createElement('div');
+            status.className = `status ${type}`;
+            status.textContent = `${new Date().toLocaleTimeString()} - ${message}`;
+            container.appendChild(status);
+
+            initializationSteps.push({
+                time: new Date().toISOString(),
+                message: message,
+                type: type
+            });
+
+            console.log(`[${type.toUpperCase()}] ${message}`);
+        }
+
+        function updateWidgetStatus() {
+            const statusElement = document.getElementById('widget-status');
+
+            if (window.RebornChatbot) {
+                const status = window.RebornChatbot.getStatus();
+                statusElement.textContent = JSON.stringify(status, null, 2);
+            } else if (window.RebornChatbotCore) {
+                const status = window.RebornChatbotCore.getStatus();
+                statusElement.textContent = JSON.stringify(status, null, 2);
+            } else {
+                statusElement.textContent = 'Widget not available';
+            }
+        }
+
+        function testWidgetOpen() {
+            if (window.RebornChatbot) {
+                window.RebornChatbot.open();
+                addStatus('Widget opened via API', 'success');
+            } else {
+                addStatus('Widget API not available', 'error');
+            }
+        }
+
+        function testWidgetClose() {
+            if (window.RebornChatbot) {
+                window.RebornChatbot.close();
+                addStatus('Widget closed via API', 'success');
+            } else {
+                addStatus('Widget API not available', 'error');
+            }
+        }
+
+        function testWidgetToggle() {
+            if (window.RebornChatbot) {
+                window.RebornChatbot.toggle();
+                addStatus('Widget toggled via API', 'success');
+            } else {
+                addStatus('Widget API not available', 'error');
+            }
+        }
+
+        function showWidgetStatus() {
+            updateWidgetStatus();
+            addStatus('Widget status updated', 'info');
+        }
+
+        function reloadTest() {
+            location.reload();
+        }
+
+        // Initialize test
+        async function initializeTest() {
+            try {
+                addStatus('Loading widget templates...', 'info');
+
+                // Load templates
+                const response = await fetch('assets/v2/templates.html');
+                if (!response.ok) {
+                    throw new Error(`Failed to load templates: ${response.status}`);
+                }
+
+                const html = await response.text();
+                document.getElementById('widget-container').innerHTML = html;
+                addStatus('Templates loaded successfully', 'success');
+
+                // Load core script
+                addStatus('Loading core script...', 'info');
+                const coreScript = document.createElement('script');
+                coreScript.src = 'assets/v2/core.js';
+
+                coreScript.onload = () => {
+                    addStatus('Core script loaded', 'success');
+
+                    // Wait for initialization
+                    setTimeout(() => {
+                        if (window.RebornChatbot) {
+                            if (window.RebornChatbot.isReady && window.RebornChatbot.isReady()) {
+                                addStatus('Widget is ready and functional!', 'success');
+                            } else {
+                                addStatus('Widget loaded but not ready', 'warning');
+                            }
+                        } else {
+                            addStatus('Widget API not created', 'error');
+                        }
+
+                        updateWidgetStatus();
+
+                        // Load widget extensions
+                        const widgetScript = document.createElement('script');
+                        widgetScript.src = 'assets/v2/widget.js';
+                        widgetScript.onload = () => {
+                            addStatus('Widget extensions loaded', 'success');
+                            updateWidgetStatus();
+                        };
+                        widgetScript.onerror = () => {
+                            addStatus('Failed to load widget extensions', 'error');
+                        };
+                        document.head.appendChild(widgetScript);
+
+                    }, 1000);
+                };
+
+                coreScript.onerror = () => {
+                    addStatus('Failed to load core script', 'error');
+                };
+
+                document.head.appendChild(coreScript);
+
+            } catch (error) {
+                addStatus(`Initialization failed: ${error.message}`, 'error');
+            }
+        }
+
+        // Start test when page loads
+        document.addEventListener('DOMContentLoaded', initializeTest);
+
+        // Update status every 5 seconds
+        setInterval(updateWidgetStatus, 5000);
+    </script>
+</body>
+
+</html>

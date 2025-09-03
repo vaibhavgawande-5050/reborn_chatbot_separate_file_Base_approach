@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reborn Chatbot - Simple Test</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Cloudflare Turnstile -->
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+
+    <!-- Load Widget Styles -->
+    <link rel="stylesheet" href="assets/v2/core.css">
+    <link rel="stylesheet" href="assets/v2/widget.css">
+
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            margin: 0;
+            padding: 40px;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .page-content {
+            text-align: center;
+            max-width: 800px;
+        }
+
+        .page-content h1 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .page-content p {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            opacity: 0.9;
+        }
+
+        .status-panel {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+            margin: 20px 0;
+        }
+
+        .test-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            padding: 12px 24px;
+            margin: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .test-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .debug-info {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            text-align: left;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page-content">
+        <h1>🤖 Reborn Chatbot - Simple Test</h1>
+        <p>Clean test environment without multiple widget conflicts</p>
+
+        <div class="status-panel">
+            <h3>📊 System Status</h3>
+            <div id="status-info">
+                <p>✅ Page loaded successfully</p>
+                <p>🔄 Loading widget components...</p>
+            </div>
+        </div>
+
+        <div>
+            <button class="test-btn" onclick="testAPI()">🔧 Test API</button>
+            <button class="test-btn" onclick="openWidget()">🚀 Open Widget</button>
+            <button class="test-btn" onclick="debugInfo()">🐛 Debug</button>
+        </div>
+
+        <div class="debug-info" id="debug-output">
+            <strong>Debug Output:</strong><br>
+            [Loading] Initializing simple test environment...
+        </div>
+    </div>
+
+    <!-- Widget Container -->
+    <div id="widget-container"></div>
+
+    <script>
+        let debugLog = (message) => {
+            const output = document.getElementById('debug-output');
+            const timestamp = new Date().toLocaleTimeString();
+            output.innerHTML += `<br>[${timestamp}] ${message}`;
+            output.scrollTop = output.scrollHeight;
+        };
+
+        // Load widget templates
+        async function loadWidget() {
+            try {
+                debugLog('📄 Loading widget templates...');
+                const response = await fetch('assets/v2/templates.html');
+                const html = await response.text();
+                document.getElementById('widget-container').innerHTML = html;
+                debugLog('✅ Templates loaded successfully');
+
+                // Load core JavaScript
+                debugLog('📜 Loading core JavaScript...');
+                await loadScript('assets/v2/core.js');
+                debugLog('✅ Core JavaScript loaded');
+
+                // Load widget extensions
+                debugLog('🔧 Loading widget extensions...');
+                await loadScript('assets/v2/widget.js');
+                debugLog('✅ Widget extensions loaded');
+
+                // Update status
+                document.getElementById('status-info').innerHTML = `
+                    <p>✅ Widget loaded successfully</p>
+                    <p>🎯 Ready for testing</p>
+                    <p>🔗 API endpoints available</p>
+                `;
+
+            } catch (error) {
+                debugLog('❌ Error loading widget: ' + error.message);
+                document.getElementById('status-info').innerHTML = `
+                    <p>❌ Widget loading failed</p>
+                    <p>🔍 Check console for details</p>
+                `;
+            }
+        }
+
+        function loadScript(src) {
+            return new Promise((resolve, reject) => {
+                const script = document.createElement('script');
+                script.src = src;
+                script.onload = resolve;
+                script.onerror = () => reject(new Error(`Failed to load ${src}`));
+                document.head.appendChild(script);
+            });
+        }
+
+        async function testAPI() {
+            debugLog('🔧 Testing API endpoints...');
+
+            try {
+                // Test config endpoint
+                debugLog('📡 Testing config endpoint...');
+                const configResponse = await fetch('/api/v2/config/demo');
+                const configData = await configResponse.json();
+                debugLog('✅ Config API: ' + JSON.stringify(configData));
+
+                // Test chat endpoint
+                debugLog('💬 Testing chat endpoint...');
+                const chatResponse = await fetch('/api/v2/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        message: 'Hello, test message',
+                        session_id: 'test-' + Date.now(),
+                        lead_info: { name: 'Test User', mobile: '+91 9876543210' }
+                    })
+                });
+                const chatData = await chatResponse.json();
+                debugLog('✅ Chat API: ' + chatData.status);
+
+                // Test lead endpoint
+                debugLog('👤 Testing lead endpoint...');
+                const leadResponse = await fetch('/api/v2/lead', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name: 'Test User',
+                        mobile: '9876543210',
+                        session_id: 'test-' + Date.now()
+                    })
+                });
+                const leadData = await leadResponse.json();
+                debugLog('✅ Lead API: ' + (leadData.success ? 'Success' : 'Failed'));
+
+            } catch (error) {
+                debugLog('❌ API Test failed: ' + error.message);
+            }
+        }
+
+        function openWidget() {
+            if (window.RebornChatbot) {
+                window.RebornChatbot.open();
+                debugLog('🚀 Widget opened programmatically');
+            } else {
+                debugLog('❌ Widget not available yet');
+            }
+        }
+
+        function debugInfo() {
+            const info = {
+                widgetCore: !!window.RebornChatbotCore,
+                widgetAPI: !!window.RebornChatbot,
+                turnstile: !!window.turnstile,
+                userAgent: navigator.userAgent.substring(0, 50) + '...',
+                screenSize: `${window.innerWidth}x${window.innerHeight}`,
+                timestamp: new Date().toISOString()
+            };
+
+            debugLog('🐛 Debug Info: ' + JSON.stringify(info, null, 2));
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            debugLog('🚀 DOM loaded, starting widget initialization...');
+            loadWidget();
+        });
+    </script>
+</body>
+
+</html>

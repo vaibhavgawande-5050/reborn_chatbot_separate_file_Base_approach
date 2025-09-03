@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chatbot Setup Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+
+        .test-card {
+            background: white;
+            padding: 20px;
+            margin: 10px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .status {
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        .success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+
+        #results {
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>🚀 Reborn Chatbot - Setup Test</h1>
+
+    <div class="test-card">
+        <h3>Environment Check</h3>
+        <div id="env-status">Checking...</div>
+    </div>
+
+    <div class="test-card">
+        <h3>API Tests</h3>
+        <button onclick="testAPI()">Test API Connection</button>
+        <button onclick="testConfig()">Test Configuration</button>
+        <button onclick="testChat()">Test Chat Endpoint</button>
+        <div id="api-results"></div>
+    </div>
+
+    <div class="test-card">
+        <h3>Widget Test</h3>
+        <button onclick="loadWidget()">Load Chatbot Widget</button>
+        <div id="widget-status"></div>
+    </div>
+
+    <div class="test-card">
+        <h3>Quick Start Instructions</h3>
+        <p><strong>Windows:</strong> Double-click <code>start-server.bat</code></p>
+        <p><strong>Mac/Linux:</strong> Run <code>./start-server.sh</code></p>
+        <p><strong>Manual:</strong> Run <code>php -S localhost:80 server.php</code></p>
+        <p>Then visit: <a href="http://localhost/localhost-test.html"
+                target="_blank">http://localhost/localhost-test.html</a></p>
+    </div>
+
+    <script>
+        // Environment check
+        document.addEventListener('DOMContentLoaded', function () {
+            const envStatus = document.getElementById('env-status');
+            const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+
+            if (isLocalhost) {
+                envStatus.innerHTML = '<span class="status success">✅ Running on localhost</span>';
+            } else {
+                envStatus.innerHTML = '<span class="status warning">⚠️ Not on localhost - some features may not work</span>';
+            }
+        });
+
+        async function testAPI() {
+            const results = document.getElementById('api-results');
+            results.innerHTML = '<p>Testing API connection...</p>';
+
+            try {
+                const response = await fetch('/api/v2/config/demo');
+                const data = await response.json();
+
+                if (response.ok) {
+                    results.innerHTML = '<span class="status success">✅ API Connection Successful</span><pre>' + JSON.stringify(data, null, 2) + '</pre>';
+                } else {
+                    results.innerHTML = '<span class="status error">❌ API Error: ' + response.status + '</span>';
+                }
+            } catch (error) {
+                results.innerHTML = '<span class="status error">❌ Connection Failed: ' + error.message + '</span>';
+            }
+        }
+
+        async function testConfig() {
+            const results = document.getElementById('api-results');
+            results.innerHTML = '<p>Testing configuration endpoint...</p>';
+
+            try {
+                const response = await fetch('/api/v2/config');
+                const data = await response.json();
+                results.innerHTML = '<span class="status success">✅ Config Loaded</span><pre>' + JSON.stringify(data, null, 2) + '</pre>';
+            } catch (error) {
+                results.innerHTML = '<span class="status error">❌ Config Failed: ' + error.message + '</span>';
+            }
+        }
+
+        async function testChat() {
+            const results = document.getElementById('api-results');
+            results.innerHTML = '<p>Testing chat endpoint...</p>';
+
+            try {
+                const response = await fetch('/api/v2/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        message: 'Hello, this is a test message',
+                        session_id: 'test-session-' + Date.now()
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    results.innerHTML = '<span class="status success">✅ Chat API Working</span><pre>' + JSON.stringify(data, null, 2) + '</pre>';
+                } else {
+                    results.innerHTML = '<span class="status error">❌ Chat API Error</span><pre>' + JSON.stringify(data, null, 2) + '</pre>';
+                }
+            } catch (error) {
+                results.innerHTML = '<span class="status error">❌ Chat Test Failed: ' + error.message + '</span>';
+            }
+        }
+
+        function loadWidget() {
+            const status = document.getElementById('widget-status');
+            status.innerHTML = '<p>Loading widget...</p>';
+
+            // Create script element to load the widget
+            const script = document.createElement('script');
+            script.src = '/embed.js?client=demo';
+            script.onload = function () {
+                status.innerHTML = '<span class="status success">✅ Widget Loaded Successfully</span><p>Check the bottom-right corner for the chat button!</p>';
+            };
+            script.onerror = function () {
+                status.innerHTML = '<span class="status error">❌ Widget Failed to Load</span>';
+            };
+
+            document.head.appendChild(script);
+        }
+    </script>
+</body>
+
+</html>

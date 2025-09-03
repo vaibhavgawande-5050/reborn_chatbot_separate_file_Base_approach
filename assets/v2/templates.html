@@ -1,0 +1,185 @@
+<!-- Reborn Chatbot Widget - HTML Templates -->
+<!-- Version: 2.0.0 -->
+<!-- Namespace: rcb-* -->
+
+<div class="rcb-container" id="rcb-container">
+    <!-- Overlay for mobile -->
+    <div class="chatbot-overlay"></div>
+
+    <!-- Chatbot Button -->
+    <div class="chatbot-button" id="rcb-widget-button">
+        <div class="chatbot-button-content">
+            <i class="fas fa-robot"></i>
+            <span class="ai-text">AI</span>
+        </div>
+    </div>
+
+    <!-- Chatbot Window -->
+    <div class="chatbot-window" id="rcb-widget-window">
+        <div class="chatbot-header">
+            <h3><i class="fas fa-robot"></i>Reborn AI Assistant</h3>
+            <div class="chatbot-header-controls">
+                <div class="chatbot-exit" title="Close">
+                    <i class="fas fa-times"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="chatbot-messages" id="rcb-widget-messages">
+            <div class="message bot-message">
+                <div class="message-label">Reborn AI Assistant</div>
+                <div class="message-content">
+                    <p><strong>Welcome to Reborn Skin & Hair Clinics! 🏥</strong></p>
+                    <p>I'm your AI medical assistant. I can help you with:</p>
+                    <ul>
+                        <li>Treatment information & recommendations</li>
+                        <li>Appointment booking assistance</li>
+                        <li>Doctor details & specialties</li>
+                        <li>Clinic locations & contact info</li>
+                        <li>Skin & hair care guidance</li>
+                    </ul>
+                    <p><strong>How can I assist you today?</strong></p>
+                </div>
+                <div class="quick-questions">
+                    <button class="quick-question-btn">Acne treatments</button>
+                    <button class="quick-question-btn">Hair transplant info</button>
+                    <button class="quick-question-btn">Book appointment</button>
+                    <button class="quick-question-btn">Clinic locations</button>
+                    <button class="quick-question-btn">Our doctors</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="chatbot-input">
+            <!-- Turnstile Verification -->
+            <div class="turnstile-verification show" id="turnstile-verification">
+                <h4>🔒 Security Verification</h4>
+                <p>Please complete the verification below to start chatting</p>
+                <div class="cf-turnstile" data-sitekey="0x4AAAAAABup0A7zO-yJUoco" data-callback="turnstileCallback"
+                    data-error-callback="turnstileErrorCallback" data-timeout-callback="turnstileTimeoutCallback"
+                    data-theme="dark" data-size="compact" data-retry="auto" data-retry-interval="8000"
+                    data-refresh-expired="auto">
+                </div>
+            </div>
+
+            <!-- Lead Capture Form -->
+            <div class="lead-capture-form" id="lead-capture-form" style="display: none;">
+                <h4>👋 Welcome! Let's get started</h4>
+                <p>Please provide your details to get personalized assistance</p>
+                <div class="form-group">
+                    <label for="user-name">Full Name *</label>
+                    <input type="text" id="user-name" placeholder="Enter your full name" required>
+                    <div class="error-message" id="name-error"></div>
+                </div>
+                <div class="form-group">
+                    <label for="user-mobile">Mobile Number *</label>
+                    <div class="mobile-input-wrapper">
+                        <input type="tel" id="user-mobile" placeholder="+91 98765 43210" required>
+                    </div>
+                    <div class="error-message" id="mobile-error"></div>
+                    <div class="help-text">📞 We'll use this to provide personalized treatment recommendations</div>
+                </div>
+                <button type="button" class="continue-btn" id="continue-btn" onclick="submitLeadInfo()">
+                    Continue <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+
+            <!-- Appointment Booking Form -->
+            <div class="appointment-form" id="appointment-form">
+                <h4><i class="fas fa-calendar-plus"></i> Book Appointment</h4>
+                <p>Schedule your consultation with our experts</p>
+                <div class="form-group">
+                    <label for="apt-name">Full Name *</label>
+                    <input type="text" id="apt-name" placeholder="Enter your full name" required>
+                    <div class="error-message" id="apt-name-error"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="apt-mobile">Mobile Number *</label>
+                        <div class="mobile-input-wrapper">
+                            <input type="tel" id="apt-mobile" placeholder="98765 43210" required maxlength="10"
+                                pattern="[6-9][0-9]{9}">
+                        </div>
+                        <div class="error-message" id="apt-mobile-error"></div>
+                        <div class="help-text">📱 Enter 10-digit Indian mobile number (starting with 6, 7, 8, or 9)
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="apt-email">Email Address *</label>
+                        <input type="email" id="apt-email" placeholder="your@email.com" required>
+                        <div class="error-message" id="apt-email-error"></div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="apt-date">Preferred Date *</label>
+                    <input type="date" id="apt-date" required>
+                    <div class="error-message" id="apt-date-error"></div>
+                    <div class="help-text">📅 Select your preferred appointment date (up to 30 days ahead)</div>
+                </div>
+                <button type="button" class="book-appointment-btn" id="book-appointment-btn"
+                    onclick="submitAppointment()">
+                    <i class="fas fa-calendar-check"></i> Book Appointment
+                </button>
+            </div>
+
+            <div class="chatbot-input-controls">
+                <input type="text" placeholder="Type your message..." autocomplete="off">
+                <button type="button">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+            <div class="chatbot-footer">
+                <a href="https://ilovechatbot.com/" target="_blank" rel="noopener noreferrer">
+                    Powered by ILoveChatbot.com
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Status Indicator (Optional) -->
+    <div class="rcb-status-indicator rcb-status-online rcb-hidden" id="rcb-status-indicator">
+        <span class="rcb-status-dot"></span>
+        <span class="rcb-status-text">Online</span>
+    </div>
+
+    <!-- Notification Container (Will be created by JavaScript) -->
+    <!-- <div id="rcb-notifications" class="rcb-notifications"></div> -->
+
+    <!-- Accessibility Announcements -->
+    <div class="rcb-sr-only" aria-live="polite" id="rcb-announcements"></div>
+
+    <!-- Preload Critical Icons (Optional) -->
+    <div class="rcb-hidden" aria-hidden="true">
+        <i class="fas fa-robot"></i>
+        <i class="fas fa-paper-plane"></i>
+        <i class="fas fa-times"></i>
+        <i class="fas fa-minus"></i>
+        <i class="fas fa-shield-alt"></i>
+        <i class="fas fa-user-plus"></i>
+        <i class="fas fa-calendar-plus"></i>
+        <i class="fas fa-phone"></i>
+        <i class="fas fa-envelope"></i>
+        <i class="fas fa-map-marker-alt"></i>
+    </div>
+
+    <!-- Schema.org Structured Data for Accessibility -->
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Reborn Chatbot Widget",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Web Browser",
+  "description": "AI-powered medical assistant chatbot for Reborn Skin & Hair Clinics",
+  "provider": {
+    "@type": "Organization",
+    "name": "Reborn Skin & Hair Clinics",
+    "url": "https://rebornclinics.com"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+</script>

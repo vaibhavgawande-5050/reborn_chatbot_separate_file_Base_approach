@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔧 Final Debug & Reset Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #1a1a1a;
+            color: white;
+            padding: 20px;
+            margin: 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section {
+            background: #2d2d2d;
+            margin: 20px 0;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #3498db;
+        }
+
+        .result {
+            background: #1e1e1e;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 12px;
+        }
+
+        .success {
+            border-left: 4px solid #27ae60;
+        }
+
+        .error {
+            border-left: 4px solid #e74c3c;
+        }
+
+        .warning {
+            border-left: 4px solid #f39c12;
+        }
+
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+
+        button:hover {
+            background: #2980b9;
+        }
+
+        button.reset {
+            background: #e74c3c;
+        }
+
+        button.reset:hover {
+            background: #c0392b;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            margin-left: 10px;
+        }
+
+        .status.ok {
+            background: #27ae60;
+        }
+
+        .status.fail {
+            background: #e74c3c;
+        }
+
+        .status.partial {
+            background: #f39c12;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🔧 Final Debug & Reset Test</h1>
+        <p>Testing data storage and reset functionality</p>
+
+        <div class="section">
+            <h3>🔄 Reset Functions</h3>
+            <button class="reset" onclick="resetUserSession()">Reset User Session</button>
+            <button class="reset" onclick="clearAllData()">Clear Browser Data</button>
+            <span id="reset-status" class="status"></span>
+            <div id="reset-result" class="result" style="display:none;"></div>
+        </div>
+
+        <div class="section">
+            <h3>💾 Data Storage Debug</h3>
+            <button onclick="testDataStorage()">Test Data Storage</button>
+            <button onclick="checkStoredFiles()">Check Stored Files</button>
+            <span id="storage-status" class="status"></span>
+            <div id="storage-result" class="result" style="display:none;"></div>
+        </div>
+
+        <div class="section">
+            <h3>🧪 Complete Flow Test</h3>
+            <button onclick="testCompleteFlow()">Test Complete Flow</button>
+            <span id="flow-status" class="status"></span>
+            <div id="flow-result" class="result" style="display:none;"></div>
+        </div>
+
+        <div class="section">
+            <h3>📊 System Status</h3>
+            <div id="system-status">
+                <p>Session ID: <span id="session-id">Loading...</span></p>
+                <p>Turnstile Status: <span id="turnstile-status">Loading...</span></p>
+                <p>Lead Captured: <span id="lead-status">Loading...</span></p>
+                <p>Files Created: <span id="files-status">Loading...</span></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function resetUserSession() {
+            try {
+                const response = await fetch('/api/v2/reset', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+
+                const data = await response.json();
+
+                document.getElementById('reset-status').textContent = response.ok ? 'OK' : 'FAIL';
+                document.getElementById('reset-status').className = `status ${response.ok ? 'ok' : 'fail'}`;
+
+                document.getElementById('reset-result').style.display = 'block';
+                document.getElementById('reset-result').innerHTML =
+                    `Reset Status: ${response.ok ? 'Success' : 'Failed'}\n` +
+                    `Message: ${data.message || 'No message'}\n` +
+                    `Cleared: ${JSON.stringify(data.cleared || {}, null, 2)}\n\n` +
+                    `Full Response:\n${JSON.stringify(data, null, 2)}`;
+                document.getElementById('reset-result').className = `result ${response.ok ? 'success' : 'error'}`;
+
+                if (response.ok) {
+                    setTimeout(() => {
+                        location.reload();
+                    }, 2000);
+                }
+            } catch (error) {
+                document.getElementById('reset-status').textContent = 'FAIL';
+                document.getElementById('reset-status').className = 'status fail';
+                document.getElementById('reset-result').style.display = 'block';
+                document.getElementById('reset-result').innerHTML = 'Error: ' + error.message;
+                document.getElementById('reset-result').className = 'result error';
+            }
+        }
+
+        async function clearAllData() {
+            // Clear localStorage
+            localStorage.clear();
+
+            // Clear sessionStorage
+            sessionStorage.clear();
+
+            // Clear cookies
+            document.cookie.split(";").forEach(function (c) {
+                document.cookie = c.replace(/^ +/, "").replace(/=.*/, "=;expires=" + new Date().toUTCString() + ";path=/");
+            });
+
+            document.getElementById('reset-status').textContent = 'OK';
+            document.getElementById('reset-status').className = 'status ok';
+            document.getElementById('reset-result').style.display = 'block';
+            document.getElementById('reset-result').innerHTML =
+                'Browser Data Cleared:\n' +
+                '✅ localStorage cleared\n' +
+                '✅ sessionStorage cleared\n' +
+                '✅ Cookies cleared\n\n' +
+                'Page will reload in 2 seconds...';
+            document.getElementById('reset-result').className = 'result success';
+
+            setTimeout(() => {
+                location.reload();
+            }, 2000);
+        }
+
+        async function testDataStorage() {
+            try {
+                // Test lead storage
+                const leadResponse = await fetch('/api/v2/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        message: 'Test data storage functionality',
+                        lead_info: {
+                            name: 'Debug Test User',
+                            mobile: '1234567890',
+                            email: 'debug@test.com'
+                        }
+                    })
+                });
+
+                const leadData = await leadResponse.json();
+
+                // Test appointment storage
+                const appointmentResponse = await fetch('/api/v2/appointment', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        full_name: 'Debug Appointment User',
+                        mobile: '0987654321',
+                        email: 'appointment@debug.com',
+                        appointment_date: '2025-09-20'
+                    })
+                });
+
+                const appointmentData = await appointmentResponse.json();
+
+                const success = leadResponse.ok && appointmentResponse.ok;
+
+                document.getElementById('storage-status').textContent = success ? 'OK' : 'PARTIAL';
+                document.getElementById('storage-status').className = `status ${success ? 'ok' : 'partial'}`;
+
+                document.getElementById('storage-result').style.display = 'block';
+                document.getElementById('storage-result').innerHTML =
+                    `Data Storage Test Results:\n\n` +
+                    `Lead Storage: ${leadResponse.ok ? 'Success' : 'Failed'}\n` +
+                    `Lead Response: ${leadData.status || 'No status'}\n` +
+                    `Session ID: ${leadData.session_id || 'No session'}\n\n` +
+                    `Appointment Storage: ${appointmentResponse.ok ? 'Success' : 'Failed'}\n` +
+                    `Appointment ID: ${appointmentData.appointment_id || 'No ID'}\n\n` +
+                    `Expected Files:\n` +
+                    `- chatbot_data/leads/${new Date().toISOString().split('T')[0]}_leads.json\n` +
+                    `- chatbot_data/appointments/${new Date().toISOString().split('T')[0]}_appointments.json\n` +
+                    `- chatbot_data/conversations/${new Date().toISOString().split('T')[0]}_conversations.json`;
+                document.getElementById('storage-result').className = `result ${success ? 'success' : 'warning'}`;
+
+            } catch (error) {
+                document.getElementById('storage-status').textContent = 'FAIL';
+                document.getElementById('storage-status').className = 'status fail';
+                document.getElementById('storage-result').style.display = 'block';
+                document.getElementById('storage-result').innerHTML = 'Error: ' + error.message;
+                document.getElementById('storage-result').className = 'result error';
+            }
+        }
+
+        async function checkStoredFiles() {
+            // This would require a server endpoint to list files
+            // For now, just show what files should exist
+            const today = new Date().toISOString().split('T')[0];
+
+            document.getElementById('storage-result').style.display = 'block';
+            document.getElementById('storage-result').innerHTML =
+                `Expected Files for ${today}:\n\n` +
+                `📁 chatbot_data/\n` +
+                `  📁 leads/\n` +
+                `    📄 ${today}_leads.json\n` +
+                `  📁 appointments/\n` +
+                `    📄 ${today}_appointments.json\n` +
+                `  📁 conversations/\n` +
+                `    📄 ${today}_conversations.json\n` +
+                `  📁 logs/\n` +
+                `    📄 ${today}_activity.json\n\n` +
+                `Please check these folders manually to verify files are being created.\n` +
+                `If files are missing, there may be a path or permission issue.`;
+            document.getElementById('storage-result').className = 'result warning';
+        }
+
+        async function testCompleteFlow() {
+            const results = [];
+
+            try {
+                // Step 1: Reset session
+                const resetResponse = await fetch('/api/v2/reset', { method: 'POST' });
+                results.push(`Reset: ${resetResponse.ok ? 'OK' : 'FAIL'}`);
+
+                // Step 2: Get config
+                const configResponse = await fetch('/api/v2/config/demo');
+                const configData = await configResponse.json();
+                results.push(`Config: ${configResponse.ok ? 'OK' : 'FAIL'}`);
+                results.push(`Turnstile: ${configData.turnstile?.site_key ? 'Configured' : 'Missing'}`);
+
+                // Step 3: Chat with lead capture
+                const chatResponse = await fetch('/api/v2/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        message: 'Complete flow test - acne treatment inquiry',
+                        lead_info: {
+                            name: 'Complete Flow User',
+                            mobile: '5555555555',
+                            email: 'flow@complete.com'
+                        }
+                    })
+                });
+                const chatData = await chatResponse.json();
+                results.push(`Chat: ${chatResponse.ok ? 'OK' : 'FAIL'}`);
+                results.push(`Gemini: ${chatData.response && chatData.response.length > 100 ? 'Connected' : 'Fallback'}`);
+                results.push(`Personalized: ${chatData.personalized ? 'Yes' : 'No'}`);
+
+                // Step 4: Book appointment
+                const appointmentResponse = await fetch('/api/v2/appointment', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        full_name: 'Complete Flow Appointment',
+                        mobile: '4444444444',
+                        email: 'complete@flow.com',
+                        appointment_date: '2025-09-25'
+                    })
+                });
+                const appointmentData = await appointmentResponse.json();
+                results.push(`Appointment: ${appointmentResponse.ok ? 'OK' : 'FAIL'}`);
+
+                const allPassed = resetResponse.ok && configResponse.ok && chatResponse.ok && appointmentResponse.ok;
+
+                document.getElementById('flow-status').textContent = allPassed ? 'OK' : 'PARTIAL';
+                document.getElementById('flow-status').className = `status ${allPassed ? 'ok' : 'partial'}`;
+
+                document.getElementById('flow-result').style.display = 'block';
+                document.getElementById('flow-result').innerHTML =
+                    `Complete Flow Test Results:\n\n${results.join('\n')}\n\n` +
+                    `Overall Status: ${allPassed ? 'All systems operational' : 'Some issues detected'}\n\n` +
+                    `Data Storage Status:\n` +
+                    `- Lead should be saved with name: Complete Flow User\n` +
+                    `- Appointment should be saved with ID: ${appointmentData.appointment_id || 'Not generated'}\n` +
+                    `- Conversation should be logged\n\n` +
+                    `Next Steps:\n` +
+                    `1. Check chatbot_data/ folders for actual files\n` +
+                    `2. Test widget with fresh session\n` +
+                    `3. Verify Turnstile appears on widget`;
+                document.getElementById('flow-result').className = `result ${allPassed ? 'success' : 'warning'}`;
+
+            } catch (error) {
+                document.getElementById('flow-status').textContent = 'FAIL';
+                document.getElementById('flow-status').className = 'status fail';
+                document.getElementById('flow-result').style.display = 'block';
+                document.getElementById('flow-result').innerHTML = 'Error: ' + error.message;
+                document.getElementById('flow-result').className = 'result error';
+            }
+        }
+
+        // Update system status
+        async function updateSystemStatus() {
+            try {
+                const response = await fetch('/api/v2/config/demo');
+                const data = await response.json();
+
+                document.getElementById('session-id').textContent = 'New session will be created';
+                document.getElementById('turnstile-status').textContent = data.turnstile?.enabled ? 'Enabled' : 'Disabled';
+                document.getElementById('lead-status').textContent = 'None captured yet';
+                document.getElementById('files-status').textContent = 'Check manually';
+            } catch (error) {
+                document.getElementById('session-id').textContent = 'Error loading';
+            }
+        }
+
+        // Auto-update status on page load
+        document.addEventListener('DOMContentLoaded', function () {
+            updateSystemStatus();
+        });
+    </script>
+</body>
+
+</html>

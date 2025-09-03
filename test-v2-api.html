@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧪 V2 API Test - Consolidated System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .test-section {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .test-button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 5px;
+            font-size: 14px;
+        }
+
+        .test-button:hover {
+            background: #2980b9;
+        }
+
+        .result {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+            white-space: pre-wrap;
+            font-family: monospace;
+            font-size: 12px;
+        }
+
+        .success {
+            border-left: 4px solid #27ae60;
+        }
+
+        .error {
+            border-left: 4px solid #e74c3c;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            margin-left: 10px;
+        }
+
+        .status.ok {
+            background: #27ae60;
+        }
+
+        .status.fail {
+            background: #e74c3c;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-flask"></i> V2 API Test Suite</h1>
+            <p>Testing consolidated chat system with data.json integration</p>
+        </div>
+
+        <div class="test-section">
+            <h3><i class="fas fa-cog"></i> Configuration Test</h3>
+            <button class="test-button" onclick="testConfig()">Test Config API</button>
+            <span id="config-status" class="status"></span>
+            <div id="config-result" class="result" style="display:none;"></div>
+        </div>
+
+        <div class="test-section">
+            <h3><i class="fas fa-comments"></i> Chat API Tests</h3>
+            <button class="test-button" onclick="testChat('Hello')">Test Greeting</button>
+            <button class="test-button" onclick="testChat('I have acne problems')">Test Acne Query</button>
+            <button class="test-button" onclick="testChat('Hair transplant cost')">Test Hair Query</button>
+            <button class="test-button" onclick="testChat('Book appointment')">Test Appointment</button>
+            <span id="chat-status" class="status"></span>
+            <div id="chat-result" class="result" style="display:none;"></div>
+        </div>
+
+        <div class="test-section">
+            <h3><i class="fas fa-database"></i> Data Integration Test</h3>
+            <button class="test-button" onclick="testDataIntegration()">Test Data.json Loading</button>
+            <span id="data-status" class="status"></span>
+            <div id="data-result" class="result" style="display:none;"></div>
+        </div>
+
+        <div class="test-section">
+            <h3><i class="fas fa-shield-alt"></i> Gemini API Test</h3>
+            <button class="test-button" onclick="testGeminiAPI()">Test AI Response</button>
+            <span id="gemini-status" class="status"></span>
+            <div id="gemini-result" class="result" style="display:none;"></div>
+        </div>
+    </div>
+
+    <script>
+        async function testConfig() {
+            try {
+                const response = await fetch('/api/v2/config/demo');
+                const data = await response.json();
+
+                document.getElementById('config-status').textContent = response.ok ? 'OK' : 'FAIL';
+                document.getElementById('config-status').className = `status ${response.ok ? 'ok' : 'fail'}`;
+
+                document.getElementById('config-result').style.display = 'block';
+                document.getElementById('config-result').innerHTML = JSON.stringify(data, null, 2);
+                document.getElementById('config-result').className = `result ${response.ok ? 'success' : 'error'}`;
+            } catch (error) {
+                document.getElementById('config-status').textContent = 'FAIL';
+                document.getElementById('config-status').className = 'status fail';
+                document.getElementById('config-result').style.display = 'block';
+                document.getElementById('config-result').innerHTML = 'Error: ' + error.message;
+                document.getElementById('config-result').className = 'result error';
+            }
+        }
+
+        async function testChat(message) {
+            try {
+                const response = await fetch('/api/v2/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        message: message,
+                        lead_info: { name: 'Test User', mobile: '9876543210' }
+                    })
+                });
+                const data = await response.json();
+
+                document.getElementById('chat-status').textContent = response.ok ? 'OK' : 'FAIL';
+                document.getElementById('chat-status').className = `status ${response.ok ? 'ok' : 'fail'}`;
+
+                document.getElementById('chat-result').style.display = 'block';
+                document.getElementById('chat-result').innerHTML =
+                    `Query: "${message}"\n\nResponse: ${data.response || data.message || 'No response'}\n\nFull Data:\n${JSON.stringify(data, null, 2)}`;
+                document.getElementById('chat-result').className = `result ${response.ok ? 'success' : 'error'}`;
+            } catch (error) {
+                document.getElementById('chat-status').textContent = 'FAIL';
+                document.getElementById('chat-status').className = 'status fail';
+                document.getElementById('chat-result').style.display = 'block';
+                document.getElementById('chat-result').innerHTML = 'Error: ' + error.message;
+                document.getElementById('chat-result').className = 'result error';
+            }
+        }
+
+        async function testDataIntegration() {
+            try {
+                // Test if data.json is accessible and being used
+                const response = await fetch('/api/v2/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: 'Show me doctors list' })
+                });
+                const data = await response.json();
+
+                const hasDataIntegration = data.response && (
+                    data.response.includes('Dr. Shrikant Kogekar') ||
+                    data.response.includes('Dr. Anviti Gupta')
+                );
+
+                document.getElementById('data-status').textContent = hasDataIntegration ? 'OK' : 'PARTIAL';
+                document.getElementById('data-status').className = `status ${hasDataIntegration ? 'ok' : 'fail'}`;
+
+                document.getElementById('data-result').style.display = 'block';
+                document.getElementById('data-result').innerHTML =
+                    `Data Integration: ${hasDataIntegration ? 'Working' : 'Not detected'}\n\nResponse:\n${data.response || 'No response'}`;
+                document.getElementById('data-result').className = `result ${hasDataIntegration ? 'success' : 'error'}`;
+            } catch (error) {
+                document.getElementById('data-status').textContent = 'FAIL';
+                document.getElementById('data-status').className = 'status fail';
+                document.getElementById('data-result').style.display = 'block';
+                document.getElementById('data-result').innerHTML = 'Error: ' + error.message;
+                document.getElementById('data-result').className = 'result error';
+            }
+        }
+
+        async function testGeminiAPI() {
+            try {
+                const response = await fetch('/api/v2/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        message: 'What is the best treatment for severe acne scars? Please provide detailed information.'
+                    })
+                });
+                const data = await response.json();
+
+                const isGeminiResponse = data.response && data.response.length > 100 &&
+                    !data.response.includes('**Hair Transplant at Reborn Clinics**');
+
+                document.getElementById('gemini-status').textContent = isGeminiResponse ? 'OK' : 'FALLBACK';
+                document.getElementById('gemini-status').className = `status ${isGeminiResponse ? 'ok' : 'fail'}`;
+
+                document.getElementById('gemini-result').style.display = 'block';
+                document.getElementById('gemini-result').innerHTML =
+                    `API Status: ${isGeminiResponse ? 'Gemini AI Active' : 'Using Fallback'}\n\nResponse:\n${data.response || 'No response'}`;
+                document.getElementById('gemini-result').className = `result ${isGeminiResponse ? 'success' : 'error'}`;
+            } catch (error) {
+                document.getElementById('gemini-status').textContent = 'FAIL';
+                document.getElementById('gemini-status').className = 'status fail';
+                document.getElementById('gemini-result').style.display = 'block';
+                document.getElementById('gemini-result').innerHTML = 'Error: ' + error.message;
+                document.getElementById('gemini-result').className = 'result error';
+            }
+        }
+
+        // Auto-run basic tests on page load
+        document.addEventListener('DOMContentLoaded', function () {
+            console.log('🧪 V2 API Test Suite Loaded');
+            setTimeout(() => {
+                testConfig();
+            }, 1000);
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clean Widget Test</title>
+    <link rel="stylesheet" href="assets/v2/core.css">
+    <link rel="stylesheet" href="assets/v2/widget.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+
+        .test-panel {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .status {
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 4px;
+        }
+
+        .success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .info {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .btn {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+
+        .btn:hover {
+            background: #0056b3;
+        }
+
+        pre {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-size: 12px;
+        }
+
+        .log {
+            background: #f8f9fa;
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 12px;
+        }
+
+        .log.error {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .log.success {
+            background: #e8f5e8;
+            color: #2e7d32;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>🧪 Clean Widget Test</h1>
+
+    <div class="test-panel">
+        <h3>📋 Console Output</h3>
+        <div id="console-output"></div>
+    </div>
+
+    <div class="test-panel">
+        <h3>🎮 Controls</h3>
+        <button class="btn" onclick="testOpen()">Open Widget</button>
+        <button class="btn" onclick="testClose()">Close Widget</button>
+        <button class="btn" onclick="testToggle()">Toggle Widget</button>
+        <button class="btn" onclick="showStatus()">Show Status</button>
+        <button class="btn" onclick="testReady()">Test Ready</button>
+    </div>
+
+    <div class="test-panel">
+        <h3>📊 Widget Status</h3>
+        <pre id="widget-status">Loading...</pre>
+    </div>
+
+    <!-- Widget Container -->
+    <div id="widget-container"></div>
+
+    <script>
+        // Capture console output
+        const originalLog = console.log;
+        const originalError = console.error;
+        const originalWarn = console.warn;
+
+        function addConsoleLog(message, type = 'log') {
+            const logDiv = document.createElement('div');
+            logDiv.className = `log ${type}`;
+            logDiv.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+            document.getElementById('console-output').appendChild(logDiv);
+
+            // Keep only last 20 logs
+            const logs = document.querySelectorAll('#console-output .log');
+            if (logs.length > 20) {
+                logs[0].remove();
+            }
+        }
+
+        console.log = (...args) => {
+            addConsoleLog(args.join(' '), 'log');
+            originalLog(...args);
+        };
+        console.error = (...args) => {
+            addConsoleLog(args.join(' '), 'error');
+            originalError(...args);
+        };
+        console.warn = (...args) => {
+            addConsoleLog(args.join(' '), 'warning');
+            originalWarn(...args);
+        };
+
+        function updateStatus() {
+            const statusElement = document.getElementById('widget-status');
+
+            if (window.RebornChatbot) {
+                try {
+                    const status = window.RebornChatbot.getStatus();
+                    statusElement.textContent = JSON.stringify(status, null, 2);
+                } catch (e) {
+                    statusElement.textContent = 'Error getting status: ' + e.message;
+                }
+            } else {
+                statusElement.textContent = 'Widget API not available';
+            }
+        }
+
+        function testOpen() {
+            if (window.RebornChatbot) {
+                window.RebornChatbot.open();
+                console.log('✅ Open command sent');
+            } else {
+                console.error('❌ Widget API not available');
+            }
+            updateStatus();
+        }
+
+        function testClose() {
+            if (window.RebornChatbot) {
+                window.RebornChatbot.close();
+                console.log('✅ Close command sent');
+            } else {
+                console.error('❌ Widget API not available');
+            }
+            updateStatus();
+        }
+
+        function testToggle() {
+            if (window.RebornChatbot) {
+                window.RebornChatbot.toggle();
+                console.log('✅ Toggle command sent');
+            } else {
+                console.error('❌ Widget API not available');
+            }
+            updateStatus();
+        }
+
+        function showStatus() {
+            updateStatus();
+            console.log('📊 Status updated');
+        }
+
+        function testReady() {
+            if (window.RebornChatbot) {
+                const ready = window.RebornChatbot.isReady();
+                console.log('🔍 Widget ready:', ready);
+            } else {
+                console.error('❌ Widget API not available');
+            }
+        }
+
+        // Initialize
+        async function initialize() {
+            try {
+                console.log('🚀 Starting initialization...');
+
+                // Load templates
+                const response = await fetch('assets/v2/templates.html');
+                const html = await response.text();
+                document.getElementById('widget-container').innerHTML = html;
+                console.log('✅ Templates loaded');
+
+                // Load clean core script
+                const script = document.createElement('script');
+                script.src = 'assets/v2/core-clean.js';
+
+                script.onload = () => {
+                    console.log('✅ Clean core script loaded');
+
+                    setTimeout(() => {
+                        updateStatus();
+
+                        if (window.RebornChatbot && window.RebornChatbot.isReady()) {
+                            console.log('🎉 Widget is ready!');
+                        } else {
+                            console.log('⏳ Widget not ready yet...');
+                        }
+                    }, 1000);
+                };
+
+                script.onerror = () => {
+                    console.error('❌ Failed to load clean core script');
+                };
+
+                document.head.appendChild(script);
+
+            } catch (error) {
+                console.error('❌ Initialization failed:', error.message);
+            }
+        }
+
+        // Start initialization
+        document.addEventListener('DOMContentLoaded', initialize);
+
+        // Update status every 3 seconds
+        setInterval(updateStatus, 3000);
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Test - Simple</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f0f0f0;
+        }
+
+        .test-result {
+            background: white;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border-left: 4px solid #007bff;
+        }
+
+        .success {
+            border-left-color: #28a745;
+        }
+
+        .error {
+            border-left-color: #dc3545;
+        }
+
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+
+        pre {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>🔧 API Test - Simple</h1>
+    <p>Testing API endpoints to verify server routing is working correctly.</p>
+
+    <div>
+        <button onclick="testDebug()">🐛 Test Debug Endpoint</button>
+        <button onclick="testConfig()">⚙️ Test Config</button>
+        <button onclick="testChat()">💬 Test Chat</button>
+        <button onclick="testLead()">👤 Test Lead</button>
+        <button onclick="clearResults()">🗑️ Clear Results</button>
+    </div>
+
+    <div id="results"></div>
+
+    <script>
+        function addResult(title, success, data) {
+            const results = document.getElementById('results');
+            const div = document.createElement('div');
+            div.className = `test-result ${success ? 'success' : 'error'}`;
+            div.innerHTML = `
+                <h3>${success ? '✅' : '❌'} ${title}</h3>
+                <pre>${JSON.stringify(data, null, 2)}</pre>
+            `;
+            results.appendChild(div);
+        }
+
+        async function testDebug() {
+            try {
+                const response = await fetch('/api/v2/debug');
+                const data = await response.json();
+                addResult('Debug Endpoint', response.ok, data);
+            } catch (error) {
+                addResult('Debug Endpoint', false, { error: error.message });
+            }
+        }
+
+        async function testConfig() {
+            try {
+                const response = await fetch('/api/v2/config/demo');
+                const data = await response.json();
+                addResult('Config Endpoint', response.ok, data);
+            } catch (error) {
+                addResult('Config Endpoint', false, { error: error.message });
+            }
+        }
+
+        async function testChat() {
+            try {
+                const response = await fetch('/api/v2/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        message: 'Hello test',
+                        session_id: 'test-' + Date.now()
+                    })
+                });
+                const data = await response.json();
+                addResult('Chat Endpoint', response.ok, data);
+            } catch (error) {
+                addResult('Chat Endpoint', false, { error: error.message });
+            }
+        }
+
+        async function testLead() {
+            try {
+                const response = await fetch('/api/v2/lead', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name: 'Test User',
+                        mobile: '9876543210',
+                        session_id: 'test-' + Date.now()
+                    })
+                });
+                const data = await response.json();
+                addResult('Lead Endpoint', response.ok, data);
+            } catch (error) {
+                addResult('Lead Endpoint', false, { error: error.message });
+            }
+        }
+
+        function clearResults() {
+            document.getElementById('results').innerHTML = '';
+        }
+
+        // Auto-test on load
+        setTimeout(() => {
+            console.log('Auto-testing debug endpoint...');
+            testDebug();
+        }, 1000);
+    </script>
+</body>
+
+</html>

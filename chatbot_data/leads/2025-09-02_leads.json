@@ -1,0 +1,22 @@
+[
+    {
+        "timestamp": "2025-09-02 17:05:10",
+        "session_id": "chatbot_68b6d191d81767.87833087",
+        "name": "Final Test User",
+        "mobile": "1111111111",
+        "email": "final@test.com",
+        "source": "chatbot_widget",
+        "ip_address": "::1",
+        "user_agent": "Mozilla\/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit\/537.36 (KHTML, like Gecko) Chrome\/139.0.0.0 Safari\/537.36"
+    },
+    {
+        "timestamp": "2025-09-02 17:05:35",
+        "session_id": "chatbot_68b6d191d81767.87833087",
+        "name": "Complete Test User",
+        "mobile": "2222222222",
+        "email": "",
+        "source": "chatbot_widget",
+        "ip_address": "::1",
+        "user_agent": "Mozilla\/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit\/537.36 (KHTML, like Gecko) Chrome\/139.0.0.0 Safari\/537.36"
+    }
+]

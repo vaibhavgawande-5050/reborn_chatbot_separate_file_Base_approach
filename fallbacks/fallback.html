@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reborn Chatbot - Fallback</title>
+    <style>
+        /* Fallback CSS for when main widget fails to load */
+        .rcb-fallback-container {
+            position: fixed !important;
+            bottom: 20px !important;
+            right: 20px !important;
+            z-index: 999999 !important;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif !important;
+        }
+
+        .rcb-fallback-button {
+            width: 60px !important;
+            height: 60px !important;
+            border-radius: 50% !important;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+            color: white !important;
+            border: none !important;
+            cursor: pointer !important;
+            font-size: 24px !important;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
+            transition: all 0.3s ease !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            outline: none !important;
+        }
+
+        .rcb-fallback-button:hover {
+            transform: scale(1.05) !important;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2) !important;
+        }
+
+        .rcb-fallback-button:active {
+            transform: scale(0.95) !important;
+        }
+
+        .rcb-fallback-window {
+            position: absolute !important;
+            bottom: 80px !important;
+            right: 0 !important;
+            width: 350px !important;
+            max-width: calc(100vw - 40px) !important;
+            height: 500px !important;
+            max-height: calc(100vh - 120px) !important;
+            background: white !important;
+            border-radius: 12px !important;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12) !important;
+            display: none !important;
+            flex-direction: column !important;
+            overflow: hidden !important;
+            border: 1px solid #e1e5e9 !important;
+        }
+
+        .rcb-fallback-window.active {
+            display: flex !important;
+            animation: rcb-slideUp 0.3s ease-out !important;
+        }
+
+        @keyframes rcb-slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px) scale(0.95);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .rcb-fallback-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+            color: white !important;
+            padding: 16px 20px !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+        }
+
+        .rcb-fallback-title {
+            font-size: 16px !important;
+            font-weight: 600 !important;
+            margin: 0 !important;
+            display: flex !important;
+            align-items: center !important;
+            gap: 8px !important;
+        }
+
+        .rcb-fallback-close {
+            background: none !important;
+            border: none !important;
+            color: white !important;
+            cursor: pointer !important;
+            font-size: 18px !important;
+            padding: 4px !important;
+            border-radius: 4px !important;
+            transition: background-color 0.2s ease !important;
+        }
+
+        .rcb-fallback-close:hover {
+            background: rgba(255, 255, 255, 0.1) !important;
+        }
+
+        .rcb-fallback-content {
+            flex: 1 !important;
+            padding: 24px !important;
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: center !important;
+            justify-content: center !important;
+            text-align: center !important;
+            color: #333 !important;
+        }
+
+        .rcb-fallback-icon {
+            font-size: 48px !important;
+            margin-bottom: 16px !important;
+            opacity: 0.7 !important;
+        }
+
+        .rcb-fallback-message {
+            font-size: 18px !important;
+            font-weight: 600 !important;
+            margin-bottom: 8px !important;
+            color: #2d3748 !important;
+        }
+
+        .rcb-fallback-description {
+            font-size: 14px !important;
+            color: #718096 !important;
+            line-height: 1.5 !important;
+            margin-bottom: 20px !important;
+        }
+
+        .rcb-fallback-contact {
+            background: #f7fafc !important;
+            border-radius: 8px !important;
+            padding: 16px !important;
+            width: 100% !important;
+            margin-top: 16px !important;
+        }
+
+        .rcb-fallback-contact-title {
+            font-size: 14px !important;
+            font-weight: 600 !important;
+            color: #2d3748 !important;
+            margin-bottom: 8px !important;
+        }
+
+        .rcb-fallback-contact-info {
+            font-size: 13px !important;
+            color: #4a5568 !important;
+            line-height: 1.4 !important;
+        }
+
+        .rcb-fallback-contact-info a {
+            color: #667eea !important;
+            text-decoration: none !important;
+        }
+
+        .rcb-fallback-contact-info a:hover {
+            text-decoration: underline !important;
+        }
+
+        .rcb-fallback-retry {
+            background: #667eea !important;
+            color: white !important;
+            border: none !important;
+            padding: 10px 20px !important;
+            border-radius: 6px !important;
+            font-size: 14px !important;
+            font-weight: 500 !important;
+            cursor: pointer !important;
+            transition: background-color 0.2s ease !important;
+            margin-top: 16px !important;
+        }
+
+        .rcb-fallback-retry:hover {
+            background: #5a67d8 !important;
+        }
+
+        /* Mobile responsiveness */
+        @media (max-width: 480px) {
+            .rcb-fallback-container {
+                bottom: 16px !important;
+                right: 16px !important;
+            }
+
+            .rcb-fallback-window {
+                width: calc(100vw - 32px) !important;
+                height: calc(100vh - 120px) !important;
+                bottom: 80px !important;
+                right: 0 !important;
+            }
+
+            .rcb-fallback-content {
+                padding: 20px !important;
+            }
+        }
+
+        /* Accessibility */
+        .rcb-fallback-button:focus {
+            outline: 2px solid #667eea !important;
+            outline-offset: 2px !important;
+        }
+
+        .rcb-sr-only {
+            position: absolute !important;
+            width: 1px !important;
+            height: 1px !important;
+            padding: 0 !important;
+            margin: -1px !important;
+            overflow: hidden !important;
+            clip: rect(0, 0, 0, 0) !important;
+            white-space: nowrap !important;
+            border: 0 !important;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Fallback Widget Container -->
+    <div class="rcb-fallback-container" id="rcb-fallback-container">
+        <!-- Chat Button -->
+        <button class="rcb-fallback-button" id="rcb-fallback-button" aria-label="Open chat with Reborn Clinics"
+            title="Chat with our medical assistant">
+            🤖
+            <span class="rcb-sr-only">Open chat widget</span>
+        </button>
+
+        <!-- Chat Window -->
+        <div class="rcb-fallback-window" id="rcb-fallback-window" role="dialog" aria-labelledby="rcb-fallback-title"
+            aria-hidden="true">
+
+            <!-- Header -->
+            <div class="rcb-fallback-header">
+                <h3 class="rcb-fallback-title" id="rcb-fallback-title">
+                    🏥 Reborn Clinics
+                </h3>
+                <button class="rcb-fallback-close" id="rcb-fallback-close" aria-label="Close chat" title="Close">
+                    ✕
+                </button>
+            </div>
+
+            <!-- Content -->
+            <div class="rcb-fallback-content">
+                <div class="rcb-fallback-icon">⚠️</div>
+                <div class="rcb-fallback-message">Chat Temporarily Unavailable</div>
+                <div class="rcb-fallback-description">
+                    Our AI assistant is currently loading. Please try refreshing the page or contact us directly.
+                </div>
+
+                <button class="rcb-fallback-retry" id="rcb-fallback-retry">
+                    🔄 Try Again
+                </button>
+
+                <!-- Contact Information -->
+                <div class="rcb-fallback-contact">
+                    <div class="rcb-fallback-contact-title">📞 Contact Us Directly</div>
+                    <div class="rcb-fallback-contact-info">
+                        <strong>Phone:</strong> <a href="tel:+919970702000">+91 9970702000</a><br>
+                        <strong>Email:</strong> <a href="mailto:info@rebornclinics.com">info@rebornclinics.com</a><br>
+                        <strong>Locations:</strong> Pune (Kothrud & Warje)
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Load fallback JavaScript -->
+    <script src="fallback.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reborn Chatbot Widget Test</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Cloudflare Turnstile -->
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            margin: 0;
+            padding: 40px;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .test-content {
+            text-align: center;
+            max-width: 800px;
+        }
+
+        .test-content h1 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .test-content p {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            opacity: 0.9;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 40px;
+        }
+
+        .feature {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+        }
+
+        .feature h3 {
+            margin: 0 0 10px 0;
+            color: #74b9ff;
+        }
+
+        .feature p {
+            margin: 0;
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="test-content">
+        <h1>🏥 Reborn Skin & Hair Clinics</h1>
+        <p>Experience our new AI-powered medical assistant! Click the chat button in the bottom-right corner to get
+            started.</p>
+
+        <div class="features">
+            <div class="feature">
+                <h3>🤖 AI Medical Assistant</h3>
+                <p>Get instant answers about treatments, procedures, and medical advice from our AI assistant.</p>
+            </div>
+            <div class="feature">
+                <h3>📅 Easy Appointment Booking</h3>
+                <p>Book appointments directly through the chat interface with real-time availability.</p>
+            </div>
+            <div class="feature">
+                <h3>🔒 Secure & Private</h3>
+                <p>Your conversations are protected with advanced security verification and encryption.</p>
+            </div>
+            <div class="feature">
+                <h3>📱 Mobile Optimized</h3>
+                <p>Fully responsive design that works perfectly on all devices and screen sizes.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Load the Reborn Chatbot Widget -->
+    <script src="embed.js?client=demo"></script>
+</body>
+
+</html>

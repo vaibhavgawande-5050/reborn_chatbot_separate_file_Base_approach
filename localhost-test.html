@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reborn Chatbot Widget - Localhost Test</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            margin: 0;
+            padding: 40px;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .test-content {
+            text-align: center;
+            max-width: 800px;
+        }
+
+        .test-content h1 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .test-content p {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            opacity: 0.9;
+        }
+
+        .status-panel {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+            margin: 20px 0;
+        }
+
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 10px 0;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+        }
+
+        .status-ok {
+            color: #27ae60;
+        }
+
+        .status-error {
+            color: #e74c3c;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 40px;
+        }
+
+        .feature {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+        }
+
+        .feature h3 {
+            margin: 0 0 10px 0;
+            color: #74b9ff;
+        }
+
+        .feature p {
+            margin: 0;
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .debug-panel {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 12px;
+            max-width: 300px;
+            z-index: 999999;
+        }
+
+        .debug-panel h4 {
+            margin: 0 0 10px 0;
+            color: #74b9ff;
+        }
+
+        .debug-item {
+            margin: 5px 0;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="debug-panel">
+        <h4>🔧 Debug Info</h4>
+        <div class="debug-item">Environment: <span id="env">Development</span></div>
+        <div class="debug-item">Base URL: <span id="base-url">http://localhost</span></div>
+        <div class="debug-item">Widget Status: <span id="widget-status">Loading...</span></div>
+        <div class="debug-item">API Status: <span id="api-status">Testing...</span></div>
+    </div>
+
+    <div class="test-content">
+        <h1>🏥 Reborn Skin & Hair Clinics</h1>
+        <p>Localhost Development Environment</p>
+
+        <div class="status-panel">
+            <h3>🔧 System Status</h3>
+            <div class="status-item">
+                <span>Widget Loading</span>
+                <span id="widget-load-status" class="status-error">⏳ Loading...</span>
+            </div>
+            <div class="status-item">
+                <span>API Connection</span>
+                <span id="api-connection-status" class="status-error">⏳ Testing...</span>
+            </div>
+            <div class="status-item">
+                <span>Turnstile Security</span>
+                <span id="turnstile-status" class="status-error">⏳ Loading...</span>
+            </div>
+            <div class="status-item">
+                <span>CSS Styles</span>
+                <span id="css-status" class="status-error">⏳ Loading...</span>
+            </div>
+        </div>
+
+        <div class="features">
+            <div class="feature">
+                <h3>🤖 AI Medical Assistant</h3>
+                <p>Get instant answers about treatments, procedures, and medical advice from our AI assistant.</p>
+            </div>
+            <div class="feature">
+                <h3>📅 Easy Appointment Booking</h3>
+                <p>Book appointments directly through the chat interface with real-time availability.</p>
+            </div>
+            <div class="feature">
+                <h3>🔒 Secure & Private</h3>
+                <p>Your conversations are protected with advanced security verification and encryption.</p>
+            </div>
+            <div class="feature">
+                <h3>📱 Mobile Optimized</h3>
+                <p>Fully responsive design that works perfectly on all devices and screen sizes.</p>
+            </div>
+        </div>
+
+        <p style="margin-top: 40px; font-size: 1rem; opacity: 0.8;">
+            Click the chat button in the bottom-right corner to test the widget!
+        </p>
+    </div>
+
+    <!-- Load the Reborn Chatbot Widget -->
+    <script src="embed.js?client=demo&debug=true"></script>
+
+    <script>
+        // Debug and status checking
+        document.addEventListener('DOMContentLoaded', function () {
+            // Update debug info
+            document.getElementById('env').textContent = 'Development (Localhost)';
+            document.getElementById('base-url').textContent = window.location.origin;
+
+            // Test API connection
+            setTimeout(async () => {
+                try {
+                    const response = await fetch('/api/v2/config/demo');
+                    if (response.ok) {
+                        document.getElementById('api-connection-status').innerHTML = '<span class="status-ok">✅ Connected</span>';
+                        document.getElementById('api-status').textContent = 'Connected';
+                    } else {
+                        throw new Error('API not responding');
+                    }
+                } catch (error) {
+                    document.getElementById('api-connection-status').innerHTML = '<span class="status-error">❌ Failed</span>';
+                    document.getElementById('api-status').textContent = 'Failed';
+                    console.error('API test failed:', error);
+                }
+            }, 1000);
+
+            // Check widget loading
+            setTimeout(() => {
+                if (window.RebornChatbot || window.RebornChatbotCore) {
+                    document.getElementById('widget-load-status').innerHTML = '<span class="status-ok">✅ Loaded</span>';
+                    document.getElementById('widget-status').textContent = 'Loaded';
+                } else {
+                    document.getElementById('widget-load-status').innerHTML = '<span class="status-error">❌ Failed</span>';
+                    document.getElementById('widget-status').textContent = 'Failed';
+                }
+            }, 2000);
+
+            // Check CSS loading
+            setTimeout(() => {
+                const rcbContainer = document.querySelector('.rcb-container');
+                if (rcbContainer) {
+                    document.getElementById('css-status').innerHTML = '<span class="status-ok">✅ Loaded</span>';
+                } else {
+                    document.getElementById('css-status').innerHTML = '<span class="status-error">❌ Failed</span>';
+                }
+            }, 1500);
+
+            // Check Turnstile
+            setTimeout(() => {
+                if (window.turnstile) {
+                    document.getElementById('turnstile-status').innerHTML = '<span class="status-ok">✅ Available</span>';
+                } else {
+                    document.getElementById('turnstile-status').innerHTML = '<span class="status-error">❌ Not Loaded</span>';
+                }
+            }, 3000);
+        });
+
+        // Global debug functions
+        window.debugWidget = function () {
+            console.log('=== Widget Debug Info ===');
+            console.log('RebornChatbot:', window.RebornChatbot);
+            console.log('RebornChatbotCore:', window.RebornChatbotCore);
+            console.log('Turnstile:', window.turnstile);
+            if (window.RebornChatbot) {
+                console.log('Widget Status:', window.RebornChatbot.getStatus());
+            }
+        };
+
+        window.testAPI = async function () {
+            try {
+                const response = await fetch('/api/v2/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        message: 'Test message',
+                        session_id: 'test_session',
+                        timestamp: new Date().toISOString()
+                    })
+                });
+
+                const data = await response.json();
+                console.log('API Test Response:', data);
+                alert('API Test: ' + (data.response || data.error || 'Unknown response'));
+            } catch (error) {
+                console.error('API Test Failed:', error);
+                alert('API Test Failed: ' + error.message);
+            }
+        };
+
+        // Auto-open widget for testing (after 3 seconds)
+        setTimeout(() => {
+            if (window.RebornChatbot && window.RebornChatbot.open) {
+                console.log('🚀 Auto-opening widget for testing...');
+                // Uncomment the line below to auto-open the widget
+                // window.RebornChatbot.open();
+            }
+        }, 3000);
+    </script>
+
+    <!-- Widget Container -->
+    <div id="widget-container"></div>
+
+    <!-- Load Widget Resources -->
+    <link rel="stylesheet" href="assets/v2/core.css">
+    <link rel="stylesheet" href="assets/v2/widget.css">
+
+    <!-- Load Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Cloudflare Turnstile -->
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+
+    <script>
+        // Load widget after page loads
+        document.addEventListener('DOMContentLoaded', function () {
+            console.log('Loading widget templates and scripts...');
+
+            // Load templates first
+            fetch('assets/v2/templates.html')
+                .then(response => response.text())
+                .then(html => {
+                    document.getElementById('widget-container').innerHTML = html;
+                    console.log('✅ Templates loaded');
+
+                    // Load core JavaScript
+                    const coreScript = document.createElement('script');
+                    coreScript.src = 'assets/v2/core.js';
+                    coreScript.onload = () => {
+                        console.log('✅ Core JS loaded');
+
+                        // Load widget JavaScript
+                        const widgetScript = document.createElement('script');
+                        widgetScript.src = 'assets/v2/widget.js';
+                        widgetScript.onload = () => {
+                            console.log('✅ Widget JS loaded');
+                            console.log('Widget available:', !!window.RebornChatbot);
+                        };
+                        widgetScript.onerror = () => console.error('❌ Widget JS failed to load');
+                        document.head.appendChild(widgetScript);
+                    };
+                    coreScript.onerror = () => console.error('❌ Core JS failed to load');
+                    document.head.appendChild(coreScript);
+                })
+                .catch(error => {
+                    console.error('❌ Templates failed to load:', error);
+                });
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+
+<body>
+    <h1>Hello World</h1>
+    <p>This is a basic HTML structure.</p>
+
+    <div style="margin: 20px 0; padding: 20px; background: #f0f0f0; border-radius: 8px;">
+        <h3>Chatbot Test Controls</h3>
+        <button onclick="RebornChatbotWidget.debugState()"
+            style="margin: 5px; padding: 10px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer;">Debug
+            State</button>
+        <button onclick="RebornChatbotWidget.enableAutoAppointmentBooking()"
+            style="margin: 5px; padding: 10px; background: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer;">Enable
+            Auto Booking</button>
+        <button onclick="RebornChatbotWidget.forceShowAppointmentButton()"
+            style="margin: 5px; padding: 10px; background: #ffc107; color: black; border: none; border-radius: 4px; cursor: pointer;">Force
+            Show Button</button>
+        <button onclick="RebornChatbotWidget.resetToNewUser()"
+            style="margin: 5px; padding: 10px; background: #dc3545; color: white; border: none; border-radius: 4px; cursor: pointer;">Reset
+            User</button>
+    </div>
+
+    <script>
+        // Configure the widget for testing
+        window.RebornChatbotConfig = {
+            debugMode: true,
+            autoOpen: false,
+            position: 'bottom-right',
+            mobileFullScreen: false  // Disable full screen for desktop testing
+        };
+    </script>
+    <script src="embed.js"></script>
+
+</body>
+
+</html>

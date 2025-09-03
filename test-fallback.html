@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reborn Chatbot - Fallback Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+
+        .test-card {
+            background: white;
+            padding: 20px;
+            margin: 10px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+
+        .status {
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        .success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>🔄 Reborn Chatbot - Fallback Test</h1>
+
+    <div class="test-card">
+        <h3>Fallback Widget Test</h3>
+        <p>This page tests the fallback functionality when the main widget fails to load.</p>
+
+        <div id="test-status">
+            <span class="status warning">⏳ Loading fallback widget...</span>
+        </div>
+
+        <div style="margin-top: 20px;">
+            <button onclick="testFallbackAPI()">Test Fallback API</button>
+            <button onclick="simulateMainWidgetLoad()">Simulate Main Widget Load</button>
+            <button onclick="checkWidgetStatus()">Check Widget Status</button>
+        </div>
+
+        <div id="test-results" style="margin-top: 20px;"></div>
+    </div>
+
+    <div class="test-card">
+        <h3>Expected Behavior</h3>
+        <ul>
+            <li>✅ Fallback chat button should appear in bottom-right corner</li>
+            <li>✅ Clicking button should open fallback chat window</li>
+            <li>✅ Window should show "Chat Temporarily Unavailable" message</li>
+            <li>✅ Retry button should attempt to reload main widget</li>
+            <li>✅ Contact information should be displayed</li>
+            <li>✅ All interactions should be accessible via keyboard</li>
+        </ul>
+    </div>
+
+    <div class="test-card">
+        <h3>Debug Information</h3>
+        <div id="debug-info">
+            <p><strong>User Agent:</strong> <span id="user-agent"></span></p>
+            <p><strong>Screen Size:</strong> <span id="screen-size"></span></p>
+            <p><strong>Timestamp:</strong> <span id="timestamp"></span></p>
+        </div>
+    </div>
+
+    <!-- Load the fallback widget directly -->
+    <script src="fallbacks/fallback.js"></script>
+
+    <!-- Load fallback HTML -->
+    <script>
+        // Inject fallback HTML directly for testing
+        fetch('fallbacks/fallback.html')
+            .then(response => response.text())
+            .then(html => {
+                // Extract just the widget container from the HTML
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(html, 'text/html');
+                const container = doc.querySelector('.rcb-fallback-container');
+
+                if (container) {
+                    document.body.appendChild(container);
+
+                    // Update test status
+                    const status = document.getElementById('test-status');
+                    status.innerHTML = '<span class="status success">✅ Fallback widget loaded successfully</span>';
+                } else {
+                    throw new Error('Container not found');
+                }
+            })
+            .catch(error => {
+                console.error('Failed to load fallback HTML:', error);
+                const status = document.getElementById('test-status');
+                status.innerHTML = '<span class="status error">❌ Failed to load fallback widget</span>';
+            });
+
+        // Test functions
+        function testFallbackAPI() {
+            const results = document.getElementById('test-results');
+
+            if (window.RebornChatbot) {
+                const status = window.RebornChatbot.getStatus();
+                results.innerHTML = `
+                    <h4>Fallback API Test Results:</h4>
+                    <pre>${JSON.stringify(status, null, 2)}</pre>
+                    <p><strong>Available Methods:</strong></p>
+                    <ul>
+                        <li>open() - ${typeof window.RebornChatbot.open === 'function' ? '✅' : '❌'}</li>
+                        <li>close() - ${typeof window.RebornChatbot.close === 'function' ? '✅' : '❌'}</li>
+                        <li>toggle() - ${typeof window.RebornChatbot.toggle === 'function' ? '✅' : '❌'}</li>
+                        <li>isVisible() - ${typeof window.RebornChatbot.isVisible === 'function' ? '✅' : '❌'}</li>
+                        <li>getStatus() - ${typeof window.RebornChatbot.getStatus === 'function' ? '✅' : '❌'}</li>
+                    </ul>
+                `;
+            } else {
+                results.innerHTML = '<span class="status error">❌ RebornChatbot API not available</span>';
+            }
+        }
+
+        function simulateMainWidgetLoad() {
+            // Simulate main widget loading
+            document.dispatchEvent(new CustomEvent('RebornChatbotLoaded'));
+
+            const results = document.getElementById('test-results');
+            results.innerHTML = '<span class="status success">✅ Simulated main widget load event</span>';
+        }
+
+        function checkWidgetStatus() {
+            const results = document.getElementById('test-results');
+            const container = document.getElementById('rcb-fallback-container');
+
+            if (container) {
+                const isVisible = container.style.display !== 'none';
+                const chatWindow = document.getElementById('rcb-fallback-window');
+                const isChatOpen = chatWindow && chatWindow.classList.contains('active');
+
+                results.innerHTML = `
+                    <h4>Widget Status:</h4>
+                    <ul>
+                        <li>Container Visible: ${isVisible ? '✅ Yes' : '❌ No'}</li>
+                        <li>Chat Window Open: ${isChatOpen ? '✅ Yes' : '❌ No'}</li>
+                        <li>Fallback Type: ${window.RebornChatbotFallback ? '✅ Full Fallback' : '❌ Basic'}</li>
+                    </ul>
+                `;
+            } else {
+                results.innerHTML = '<span class="status error">❌ Widget container not found</span>';
+            }
+        }
+
+        // Update debug info
+        document.addEventListener('DOMContentLoaded', function () {
+            document.getElementById('user-agent').textContent = navigator.userAgent;
+            document.getElementById('screen-size').textContent = `${window.innerWidth}x${window.innerHeight}`;
+            document.getElementById('timestamp').textContent = new Date().toISOString();
+        });
+
+        // Listen for fallback events
+        document.addEventListener('chatOpen', () => {
+            console.log('📊 Fallback chat opened');
+        });
+
+        document.addEventListener('chatClose', () => {
+            console.log('📊 Fallback chat closed');
+        });
+    </script>
+</body>
+
+</html>

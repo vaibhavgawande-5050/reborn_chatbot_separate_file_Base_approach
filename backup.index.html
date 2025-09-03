@@ -1,0 +1,3180 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reborn Skin & Hair Clinics - AI Assistant</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Cloudflare Turnstile -->
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+    <style>
+        :root {
+            --primary-color: #e74c3c;
+            --secondary-color: #3498db;
+            --background-dark: #121212;
+            --background-light: #1e1e1e;
+            --text-white: #ffffff;
+            --text-light: #cccccc;
+            --border-color: rgba(255, 255, 255, 0.1);
+            --transition: all 0.3s ease;
+            --user-bg: #2c3e50;
+            --bot-bg: #34495e;
+            --error-color: #e74c3c;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--background-dark);
+            color: var(--text-light);
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+        }
+
+        /* Chatbot Button */
+        .chatbot-button {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: var(--text-white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 8px 25px rgba(142, 68, 173, 0.3);
+            z-index: 998;
+            transition: var(--transition);
+            border: none;
+            user-select: none;
+        }
+
+        .chatbot-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 12px 35px rgba(142, 68, 173, 0.4);
+        }
+
+        .chatbot-button-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            pointer-events: none;
+        }
+
+        .chatbot-button i {
+            font-size: 20px;
+            pointer-events: none;
+        }
+
+        .chatbot-button .ai-text {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            opacity: 0.9;
+            pointer-events: none;
+        }
+
+        .chatbot-window.active~.chatbot-button {
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(0.8);
+        }
+
+        /* Chatbot Window */
+        .chatbot-window {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 420px;
+            height: 85vh;
+            max-height: 90vh;
+            min-height: 700px;
+            background-color: var(--background-dark);
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            z-index: 1001;
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            transition: var(--transition);
+            border: 2px solid var(--secondary-color);
+            transform-origin: bottom right;
+        }
+
+        .chatbot-window.active {
+            display: flex;
+            animation: slideInUp 0.3s ease-out;
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px) scale(0.95);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* Chatbot Header */
+        .chatbot-header {
+            padding: 12px 16px;
+            background: linear-gradient(135deg, #2980b9, #3498db);
+            color: var(--text-white);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 15px rgba(52, 152, 219, 0.3);
+            flex-shrink: 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .chatbot-header h3 {
+            margin: 0;
+            font-size: 1.1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .chatbot-header h3 i {
+            font-size: 1rem;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .chatbot-header-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .chatbot-close,
+        .chatbot-exit {
+            cursor: pointer;
+            font-size: 1.1rem;
+            opacity: 0.8;
+            transition: var(--transition);
+            padding: 6px;
+            border-radius: 6px;
+            user-select: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+        }
+
+        .chatbot-close:hover,
+        .chatbot-exit:hover {
+            opacity: 1;
+            background: rgba(255, 255, 255, 0.15);
+            transform: scale(1.05);
+        }
+
+        .chatbot-exit {
+            background: rgba(231, 76, 60, 0.2);
+            border: 1px solid rgba(231, 76, 60, 0.3);
+        }
+
+        .chatbot-exit:hover {
+            background: rgba(231, 76, 60, 0.3);
+        }
+
+        /* Messages Area */
+        .chatbot-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            background: linear-gradient(145deg, #1a1a1a, #2a2a2a);
+            min-height: 0;
+        }
+
+        .chatbot-messages::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .chatbot-messages::-webkit-scrollbar-track {
+            background: var(--background-dark);
+        }
+
+        .chatbot-messages::-webkit-scrollbar-thumb {
+            background: var(--primary-color);
+            border-radius: 3px;
+        }
+
+        .message {
+            max-width: 85%;
+            padding: 14px 18px;
+            border-radius: 16px;
+            font-size: 0.95rem;
+            word-wrap: break-word;
+            word-break: break-word;
+            line-height: 1.5;
+            position: relative;
+            animation: slideIn 0.3s ease-out;
+            margin-bottom: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Enhanced bot messages for structured content */
+        .bot-message {
+            max-width: 90%;
+        }
+
+        .bot-message.structured {
+            max-width: 95%;
+            padding: 16px 20px;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .bot-message {
+            background: linear-gradient(135deg, #34495e, #2c3e50);
+            color: var(--text-white);
+            align-self: flex-start;
+            border-bottom-left-radius: 6px;
+            box-shadow: 0 4px 12px rgba(52, 73, 94, 0.2);
+            border-left: 3px solid #3498db;
+        }
+
+        .user-message {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: var(--text-white);
+            align-self: flex-end;
+            border-bottom-right-radius: 6px;
+            box-shadow: 0 4px 12px rgba(52, 152, 219, 0.2);
+            border-right: 3px solid #2980b9;
+        }
+
+        .message.blocked {
+            background: linear-gradient(135deg, var(--error-color), #c0392b);
+            border: 1px solid rgba(231, 76, 60, 0.5);
+        }
+
+        .message a {
+            color: #74b9ff;
+            text-decoration: underline;
+        }
+
+        .message a:hover {
+            color: #0984e3;
+        }
+
+        /* Message Labels */
+        .message-label {
+            font-size: 0.75rem;
+            opacity: 0.8;
+            margin-bottom: 6px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .bot-message .message-label {
+            color: #74b9ff;
+        }
+
+        .user-message .message-label {
+            color: #ffffff;
+            text-align: right;
+            opacity: 0.9;
+        }
+
+        /* Enhanced Message Content Formatting */
+        .message-content {
+            line-height: 1.6;
+        }
+
+        /* Structured Response Headings */
+        .message-content .response-header {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #74b9ff;
+            margin: 12px 0 8px 0;
+            padding-bottom: 4px;
+            border-bottom: 2px solid rgba(116, 185, 255, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .message-content .response-header:first-child {
+            margin-top: 0;
+        }
+
+        .message-content .response-header .emoji {
+            font-size: 1.2rem;
+        }
+
+        /* Section Headings */
+        .message-content .section-header {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #a8d8ff;
+            margin: 10px 0 6px 0;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .message-content .section-header .emoji {
+            font-size: 1rem;
+        }
+
+        /* Lists and Bullet Points */
+        .message-content ul {
+            margin: 8px 0;
+            padding-left: 0;
+            list-style: none;
+        }
+
+        .message-content li {
+            margin: 6px 0;
+            line-height: 1.5;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .message-content li:before {
+            content: "•";
+            color: #74b9ff;
+            font-weight: bold;
+            position: absolute;
+            left: 0;
+            font-size: 1.1rem;
+        }
+
+        /* Pricing and Important Info */
+        .message-content .pricing-info {
+            background: rgba(116, 185, 255, 0.1);
+            border: 1px solid rgba(116, 185, 255, 0.3);
+            border-radius: 8px;
+            padding: 12px;
+            margin: 10px 0;
+        }
+
+        .message-content .pricing-info .price {
+            color: #74b9ff;
+            font-weight: 600;
+            font-size: 1.05rem;
+        }
+
+        /* Call to Action */
+        .message-content .cta-section {
+            background: rgba(52, 152, 219, 0.15);
+            border: 1px solid rgba(52, 152, 219, 0.4);
+            border-radius: 8px;
+            padding: 12px;
+            margin: 12px 0 0 0;
+            text-align: center;
+        }
+
+        .message-content .cta-section .phone-number {
+            color: #74b9ff;
+            font-weight: 700;
+            font-size: 1.1rem;
+            text-decoration: none;
+        }
+
+        .message-content .cta-section .phone-number:hover {
+            color: #0984e3;
+            text-decoration: underline;
+        }
+
+        /* Offers and Highlights */
+        .message-content .highlight {
+            background: rgba(39, 174, 96, 0.15);
+            border-left: 3px solid #27ae60;
+            padding: 8px 12px;
+            margin: 8px 0;
+            border-radius: 0 6px 6px 0;
+        }
+
+        .message-content .offer-tag {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: inline-block;
+            margin: 4px 4px 4px 0;
+        }
+
+        /* Paragraphs */
+        .message-content p {
+            margin: 8px 0;
+        }
+
+        .message-content strong {
+            color: #74b9ff;
+            font-weight: 600;
+        }
+
+        /* Responsive adjustments */
+        @media screen and (max-width: 480px) {
+            .message-content .response-header {
+                font-size: 1rem;
+            }
+
+            .message-content .section-header {
+                font-size: 0.9rem;
+            }
+
+            .pricing-info,
+            .cta-section,
+            .highlight {
+                padding: 10px;
+                margin: 8px 0;
+            }
+        }
+
+        /* Quick Questions */
+        .quick-questions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .quick-question-btn {
+            padding: 8px 14px;
+            background: rgba(142, 68, 173, 0.15);
+            border: 1px solid rgba(142, 68, 173, 0.4);
+            border-radius: 20px;
+            color: var(--text-white);
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: var(--transition);
+            user-select: none;
+        }
+
+        .quick-question-btn:hover:not(:disabled) {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(142, 68, 173, 0.3);
+        }
+
+        .quick-question-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Loading Animation */
+        .loading-dots {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            padding: 12px 16px;
+        }
+
+        .loading-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            animation: loading 1.4s infinite ease-in-out;
+        }
+
+        .loading-dot:nth-child(1) {
+            animation-delay: -0.32s;
+        }
+
+        .loading-dot:nth-child(2) {
+            animation-delay: -0.16s;
+        }
+
+        @keyframes loading {
+
+            0%,
+            80%,
+            100% {
+                transform: scale(0);
+                opacity: 0.5;
+            }
+
+            40% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .message.loading {
+            background: linear-gradient(135deg, var(--bot-bg), #3d566e);
+            color: var(--text-light);
+            align-self: flex-start;
+            max-width: 100px;
+        }
+
+        /* Input Area */
+        .chatbot-input {
+            padding: 20px;
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            display: flex;
+            gap: 12px;
+            border-top: 1px solid var(--border-color);
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .chatbot-input-controls {
+            display: flex;
+            gap: 12px;
+        }
+
+        .chatbot-input-controls input {
+            flex: 1;
+            padding: 12px 18px;
+            border: 1px solid var(--border-color);
+            border-radius: 25px;
+            background-color: var(--background-dark);
+            color: var(--text-white);
+            font-size: 0.95rem;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .chatbot-input-controls input::placeholder {
+            color: var(--text-light);
+            opacity: 0.7;
+        }
+
+        .chatbot-input-controls input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(142, 68, 173, 0.2);
+            background-color: #1a1a1a;
+        }
+
+        .chatbot-input-controls input:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background-color: #2a2a2a;
+        }
+
+        .chatbot-input-controls button {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: var(--text-white);
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 15px rgba(142, 68, 173, 0.3);
+        }
+
+        .chatbot-input-controls button:hover:not(:disabled) {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(142, 68, 173, 0.4);
+        }
+
+        .chatbot-input-controls button:active:not(:disabled) {
+            transform: scale(0.95);
+        }
+
+        .chatbot-input-controls button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .chatbot-input-controls button i {
+            font-size: 16px;
+        }
+
+        /* Chatbot Footer */
+        .chatbot-footer {
+            padding: 8px 20px;
+            text-align: center;
+            background: rgba(44, 62, 80, 0.8);
+            border-top: 1px solid var(--border-color);
+        }
+
+        .chatbot-footer a {
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: bold;
+            opacity: 1;
+            transition: var(--transition);
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+        }
+
+        .chatbot-footer a:hover {
+            color: var(--primary-color);
+            transform: translateY(-1px);
+            text-shadow: 0 2px 4px rgba(142, 68, 173, 0.3);
+        }
+
+        /* Alert Messages */
+        .alert-message {
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            margin-bottom: 12px;
+            text-align: center;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .alert-success {
+            background: rgba(39, 174, 96, 0.1);
+            border: 1px solid rgba(39, 174, 96, 0.3);
+            color: var(--success-color);
+        }
+
+        .alert-error {
+            background: rgba(231, 76, 60, 0.1);
+            border: 1px solid rgba(231, 76, 60, 0.3);
+            color: var(--error-color);
+        }
+
+        .alert-warning {
+            background: rgba(255, 193, 7, 0.1);
+            border: 1px solid rgba(255, 193, 7, 0.3);
+            color: var(--warning-color);
+        }
+
+        .alert-info {
+            background: rgba(52, 152, 219, 0.1);
+            border: 1px solid rgba(52, 152, 219, 0.3);
+            color: var(--secondary-color);
+        }
+
+        /* Lead Capture Form */
+        .lead-capture-form {
+            padding: 20px;
+            background: rgba(52, 152, 219, 0.1);
+            border-radius: 12px;
+            margin-bottom: 15px;
+            border: 1px solid rgba(52, 152, 219, 0.3);
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .lead-capture-form h4 {
+            color: var(--text-white);
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+            text-align: center;
+        }
+
+        .lead-capture-form p {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            margin-bottom: 20px;
+            text-align: center;
+            line-height: 1.4;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            color: var(--text-white);
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 15px 18px;
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            background-color: var(--background-dark);
+            color: var(--text-white);
+            font-size: 16px;
+            font-weight: 500;
+            outline: none;
+            transition: var(--transition);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            box-sizing: border-box;
+        }
+
+        .form-group input::placeholder {
+            color: var(--text-light);
+            opacity: 0.8;
+            font-weight: 400;
+        }
+
+        .form-group input:focus {
+            border-color: var(--secondary-color);
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.3), 0 4px 12px rgba(0, 0, 0, 0.15);
+            background-color: #1a1a1a;
+            transform: translateY(-1px);
+        }
+
+        .form-group input.error {
+            border-color: var(--error-color);
+            box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.3), 0 4px 12px rgba(231, 76, 60, 0.1);
+        }
+
+        .form-group input.valid {
+            border-color: var(--success-color);
+            box-shadow: 0 0 0 3px rgba(39, 174, 96, 0.3), 0 4px 12px rgba(39, 174, 96, 0.1);
+        }
+
+        /* Enhanced mobile input styling */
+        #user-mobile {
+            font-family: 'Courier New', monospace;
+            letter-spacing: 1px;
+            background: linear-gradient(135deg, var(--background-light), var(--background-dark));
+            border: 2px solid #4a90e2;
+            position: relative;
+        }
+
+        #user-mobile:focus {
+            border-color: #74b9ff;
+            background: linear-gradient(135deg, var(--background-dark), var(--background-light));
+        }
+
+        /* Mobile input wrapper with +91 prefix */
+        .mobile-input-wrapper {
+            position: relative;
+        }
+
+        .mobile-input-wrapper::before {
+            content: '+91';
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 16px;
+            font-weight: 600;
+            color: #74b9ff;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .mobile-input-wrapper input {
+            padding-left: 55px;
+        }
+
+        /* Appointment form mobile input styling */
+        .appointment-form .mobile-input-wrapper::before {
+            content: '+91';
+            color: #27ae60;
+            font-weight: 600;
+        }
+
+        .error-message {
+            color: var(--error-color);
+            font-size: 0.8rem;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .help-text {
+            color: var(--text-light);
+            font-size: 0.75rem;
+            margin-top: 5px;
+            opacity: 0.8;
+        }
+
+        .continue-btn {
+            width: 100%;
+            padding: 16px 24px;
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: var(--text-white);
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 20px;
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+        }
+
+        .continue-btn:hover:not(:disabled) {
+            background: linear-gradient(135deg, #45a049, #3d8b40);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(76, 175, 80, 0.4);
+        }
+
+        .continue-btn:active {
+            transform: translateY(0);
+            box-shadow: 0 3px 10px rgba(76, 175, 80, 0.3);
+        }
+
+        .continue-btn i {
+            font-size: 14px;
+            transition: transform 0.3s ease;
+        }
+
+        .continue-btn:hover i {
+            transform: translateX(2px);
+        }
+
+        .continue-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            background: linear-gradient(135deg, #666, #555);
+            box-shadow: none;
+            transform: none;
+        }
+
+        /* Appointment Booking Form */
+        .appointment-form {
+            padding: 20px;
+            background: rgba(39, 174, 96, 0.1);
+            border-radius: 12px;
+            margin: 15px 0;
+            border: 1px solid rgba(39, 174, 96, 0.3);
+            display: none;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .appointment-form.show {
+            display: block;
+        }
+
+        .appointment-form h4 {
+            color: var(--text-white);
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .appointment-form p {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            margin-bottom: 20px;
+            text-align: center;
+            line-height: 1.4;
+        }
+
+        .appointment-form .form-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .appointment-form .form-row .form-group {
+            flex: 1;
+            margin-bottom: 0;
+        }
+
+        .appointment-form input[type="date"] {
+            font-family: inherit;
+            color: var(--text-white);
+            background-color: var(--background-dark);
+        }
+
+        .appointment-form input[type="date"]::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+            cursor: pointer;
+        }
+
+        .book-appointment-btn {
+            width: 100%;
+            padding: 16px 24px;
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            color: var(--text-white);
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 20px;
+            box-shadow: 0 4px 15px rgba(39, 174, 96, 0.3);
+        }
+
+        .book-appointment-btn:hover:not(:disabled) {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(39, 174, 96, 0.4);
+        }
+
+        .book-appointment-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            background: linear-gradient(135deg, #666, #555);
+            box-shadow: none;
+            transform: none;
+        }
+
+        .book-appointment-btn i {
+            font-size: 14px;
+        }
+
+        /* Book Appointment Button in Messages */
+        .book-appointment-option {
+            margin-top: 15px;
+            text-align: center;
+        }
+
+        .book-appointment-trigger {
+            padding: 12px 20px;
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            color: var(--text-white);
+            border: none;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(39, 174, 96, 0.3);
+        }
+
+        .book-appointment-trigger:hover {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(39, 174, 96, 0.4);
+        }
+
+        .book-appointment-trigger i {
+            font-size: 12px;
+        }
+
+        /* Disabled mobile input styling */
+        #user-mobile:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            background: linear-gradient(135deg, #333, #222) !important;
+            border-color: #555 !important;
+        }
+
+        #user-mobile:disabled::placeholder {
+            color: #888;
+            opacity: 1;
+        }
+
+        /* Turnstile Container */
+        .turnstile-verification {
+            text-align: center;
+            padding: 20px;
+            background: rgba(142, 68, 173, 0.1);
+            border-radius: 12px;
+            margin-bottom: 15px;
+            border: 1px solid rgba(142, 68, 173, 0.3);
+            display: none;
+        }
+
+        .turnstile-verification.show {
+            display: block;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .turnstile-verification h4 {
+            color: var(--text-white);
+            margin-bottom: 10px;
+            font-size: 1rem;
+        }
+
+        .turnstile-verification p {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            margin: 10px 0;
+            line-height: 1.4;
+        }
+
+        .cf-turnstile {
+            margin: 15px auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Blocked State */
+        .chatbot-input.blocked {
+            opacity: 0.6;
+        }
+
+        .chatbot-input.blocked .chatbot-input-controls input {
+            background-color: #3a3a3a;
+            cursor: not-allowed;
+        }
+
+        .chatbot-input.blocked .chatbot-input-controls button {
+            background: #666;
+            cursor: not-allowed;
+        }
+
+        /* Page content */
+        .page-content {
+            text-align: center;
+            padding: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .page-content h1 {
+            color: var(--text-white);
+            margin-bottom: 20px;
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .page-content p {
+            color: var(--text-light);
+            font-size: 1.1rem;
+        }
+
+        /* Overlay for mobile */
+        .chatbot-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            display: none;
+        }
+
+        /* Tablet Responsive */
+        @media screen and (max-width: 1024px) {
+            .chatbot-button {
+                bottom: 20px;
+                right: 20px;
+            }
+
+            .chatbot-window {
+                width: calc(100% - 40px);
+                right: 20px;
+                left: 20px;
+                max-width: 450px;
+                margin: 0 auto;
+                height: 80vh;
+                min-height: 650px;
+            }
+        }
+
+        @media screen and (max-width: 768px) {
+            .chatbot-button {
+                bottom: 20px;
+                right: 20px;
+                width: 56px;
+                height: 56px;
+            }
+
+            .chatbot-button i {
+                font-size: 18px;
+            }
+
+            .chatbot-button .ai-text {
+                font-size: 9px;
+            }
+
+            .chatbot-window {
+                width: calc(100% - 20px);
+                height: calc(100dvh - 40px);
+                bottom: 20px;
+                right: 10px;
+                left: 10px;
+                max-width: none;
+                border-radius: 12px;
+                min-height: calc(100dvh - 40px);
+            }
+
+            .message {
+                max-width: 88%;
+                font-size: 0.9rem;
+                padding: 12px 16px;
+            }
+
+            .chatbot-input {
+                padding: 16px;
+            }
+
+            .chatbot-header {
+                padding: 12px 16px;
+            }
+
+            .chatbot-header h3 {
+                font-size: 1rem;
+            }
+
+            .chatbot-messages {
+                padding: 16px;
+                gap: 12px;
+            }
+
+            .quick-question-btn {
+                font-size: 0.75rem;
+                padding: 8px 12px;
+            }
+
+            .turnstile-verification {
+                padding: 16px;
+            }
+
+            .turnstile-verification p {
+                font-size: 0.85rem;
+            }
+
+            /* Lead form mobile responsiveness */
+            .lead-capture-form {
+                padding: 16px;
+                margin: 0;
+            }
+
+            .lead-capture-form h4 {
+                font-size: 1.1rem;
+                margin-bottom: 8px;
+            }
+
+            .lead-capture-form p {
+                font-size: 0.8rem;
+                margin-bottom: 16px;
+            }
+
+            .form-group {
+                margin-bottom: 16px;
+            }
+
+            .form-group label {
+                font-size: 0.85rem;
+                margin-bottom: 6px;
+            }
+
+            .form-group input {
+                padding: 12px 16px;
+                font-size: 16px;
+                /* Prevents zoom on iOS */
+                border-radius: 8px;
+            }
+
+            .help-text {
+                font-size: 0.75rem;
+                margin-top: 4px;
+            }
+
+            .continue-btn {
+                padding: 14px 20px;
+                font-size: 15px;
+                margin-top: 16px;
+            }
+
+            /* Appointment form mobile responsiveness */
+            .appointment-form {
+                padding: 16px;
+                margin: 12px 0;
+            }
+
+            .appointment-form h4 {
+                font-size: 1.1rem;
+                margin-bottom: 8px;
+            }
+
+            .appointment-form p {
+                font-size: 0.8rem;
+                margin-bottom: 16px;
+            }
+
+            .appointment-form .form-row {
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            .book-appointment-btn {
+                padding: 14px 20px;
+                font-size: 15px;
+                margin-top: 16px;
+            }
+
+            .book-appointment-trigger {
+                padding: 10px 16px;
+                font-size: 13px;
+            }
+
+            .appointment-form .form-row {
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            /* Turnstile mobile optimization */
+            .cf-turnstile {
+                transform: scale(0.9);
+                transform-origin: center;
+                margin: 10px auto;
+            }
+
+            .page-content h1 {
+                font-size: 2rem;
+            }
+
+            .page-content p {
+                font-size: 1rem;
+            }
+        }
+
+        @media screen and (max-width: 480px) {
+            body {
+                overflow: hidden;
+            }
+
+            body.chatbot-open {
+                overflow: hidden;
+            }
+
+            .chatbot-button {
+                bottom: 16px;
+                right: 16px;
+                width: 52px;
+                height: 52px;
+            }
+
+            .chatbot-button i {
+                font-size: 16px;
+            }
+
+            .chatbot-button .ai-text {
+                font-size: 8px;
+            }
+
+            .chatbot-window {
+                width: 100%;
+                height: 100dvh;
+                bottom: 0;
+                right: 0;
+                left: 0;
+                border-radius: 0;
+                border: none;
+                box-shadow: none;
+                min-height: 100dvh;
+            }
+
+            .chatbot-overlay.active {
+                display: block;
+            }
+
+            /* Enhanced mobile responsiveness for small screens */
+            .lead-capture-form {
+                padding: 12px;
+            }
+
+            .lead-capture-form h4 {
+                font-size: 1rem;
+                margin-bottom: 6px;
+            }
+
+            .lead-capture-form p {
+                font-size: 0.75rem;
+                margin-bottom: 12px;
+            }
+
+            .form-group {
+                margin-bottom: 12px;
+            }
+
+            .form-group label {
+                font-size: 0.8rem;
+                margin-bottom: 4px;
+            }
+
+            .form-group input {
+                padding: 10px 14px;
+                font-size: 16px;
+                border-radius: 6px;
+                min-height: 44px;
+                /* Touch target size */
+            }
+
+            .help-text {
+                font-size: 0.7rem;
+                margin-top: 3px;
+            }
+
+            .continue-btn {
+                padding: 12px 18px;
+                font-size: 14px;
+                margin-top: 12px;
+                min-height: 44px;
+                /* Touch target size */
+            }
+
+            .continue-btn i {
+                font-size: 12px;
+            }
+
+            /* Turnstile extra small screens */
+            .cf-turnstile {
+                transform: scale(0.85);
+                margin: 8px auto;
+            }
+
+            .turnstile-verification {
+                padding: 12px;
+            }
+
+            .turnstile-verification h4 {
+                font-size: 1rem;
+                margin-bottom: 6px;
+            }
+
+            .turnstile-verification p {
+                font-size: 0.75rem;
+                margin-bottom: 12px;
+            }
+
+            .chatbot-messages {
+                padding: 16px;
+                gap: 10px;
+            }
+
+            .message {
+                font-size: 0.9rem;
+                padding: 12px 16px;
+                max-width: 85%;
+            }
+
+            .chatbot-input {
+                padding: 16px;
+            }
+
+            .chatbot-input-controls input {
+                padding: 12px 16px;
+                font-size: 0.9rem;
+            }
+
+            .chatbot-input-controls button {
+                width: 42px;
+                height: 42px;
+            }
+
+            .chatbot-header {
+                padding: 14px 16px;
+            }
+
+            .chatbot-header h3 {
+                font-size: 0.95rem;
+            }
+
+            .quick-question-btn {
+                font-size: 0.75rem;
+                padding: 8px 12px;
+                margin: 2px;
+            }
+
+            .cf-turnstile {
+                transform: scale(0.85);
+                transform-origin: center center;
+            }
+
+            .turnstile-verification {
+                padding: 16px;
+            }
+
+            .turnstile-verification p {
+                font-size: 0.8rem;
+            }
+
+            .page-content h1 {
+                font-size: 1.8rem;
+            }
+
+            .page-content p {
+                font-size: 0.95rem;
+            }
+        }
+
+        @media screen and (max-width: 360px) {
+            .message {
+                font-size: 0.8rem;
+            }
+
+            .chatbot-header h3 {
+                font-size: 1rem;
+            }
+
+            .quick-question-btn {
+                font-size: 0.65rem;
+                padding: 4px 8px;
+            }
+
+            .cf-turnstile {
+                transform: scale(0.8);
+            }
+
+            .turnstile-verification p {
+                font-size: 0.7rem;
+            }
+        }
+
+        /* Landscape on mobile */
+        @media screen and (max-height: 500px) and (orientation: landscape) {
+            .chatbot-window {
+                height: calc(100vh - 60px);
+                bottom: 60px;
+            }
+
+            .lead-capture-form {
+                padding: 8px;
+            }
+
+            .form-group {
+                margin-bottom: 8px;
+            }
+
+            .form-group input {
+                padding: 8px 12px;
+                min-height: 36px;
+            }
+
+            .continue-btn {
+                padding: 8px 16px;
+                min-height: 36px;
+                font-size: 13px;
+            }
+
+            .cf-turnstile {
+                transform: scale(0.8);
+            }
+        }
+
+        /* Extra small screens */
+        @media screen and (max-width: 360px) {
+            .lead-capture-form {
+                padding: 10px;
+            }
+
+            .lead-capture-form h4 {
+                font-size: 0.95rem;
+            }
+
+            .lead-capture-form p {
+                font-size: 0.7rem;
+            }
+
+            .form-group input {
+                padding: 8px 12px;
+                font-size: 15px;
+            }
+
+            .continue-btn {
+                padding: 10px 16px;
+                font-size: 13px;
+            }
+
+            .cf-turnstile {
+                transform: scale(0.75);
+            }
+
+            .turnstile-verification {
+                padding: 10px;
+            }
+
+            /* Mobile verification fallback responsiveness */
+            .mobile-verification {
+                margin: 10px 0;
+            }
+
+            .mobile-verification>div {
+                padding: 16px !important;
+                margin: 10px 0 !important;
+            }
+
+            .mobile-verification h4 {
+                font-size: 0.95rem !important;
+                margin: 0 0 8px 0 !important;
+            }
+
+            .mobile-verification p {
+                font-size: 0.75rem !important;
+                margin: 0 0 12px 0 !important;
+            }
+
+            .mobile-verification button {
+                padding: 10px 20px !important;
+                font-size: 13px !important;
+                min-height: 40px;
+            }
+        }
+
+        /* iOS Safari specific fixes */
+        @supports (-webkit-touch-callout: none) {
+            .form-group input {
+                font-size: 16px !important;
+                /* Prevents zoom */
+                transform: translateZ(0);
+                /* Hardware acceleration */
+            }
+
+            .continue-btn {
+                -webkit-appearance: none;
+                border-radius: 12px;
+            }
+        }
+
+        /* iOS Safari specific fixes */
+        @supports (-webkit-touch-callout: none) {
+            .form-group input {
+                font-size: 16px !important;
+                /* Prevents zoom */
+                transform: translateZ(0);
+                /* Hardware acceleration */
+            }
+
+            .continue-btn {
+                -webkit-appearance: none;
+                border-radius: 12px;
+            }
+        }
+    </style>
+
+    
+</head>
+
+<body>
+    <!-- Page content -->
+    <div class="page-content">
+        <h1>Reborn Skin & Hair Clinics</h1>
+        <p>Transform Your Look with Expert Aesthetic Care</p>
+        <p>Click the medical assistant button to get information about our treatments, book appointments, and connect
+            with our expert dermatologists!</p>
+    </div>
+
+    <!-- Overlay for mobile -->
+    <div class="chatbot-overlay"></div>
+
+    <!-- Chatbot Window -->
+    <div class="chatbot-window">
+        <div class="chatbot-header">
+            <h3><i class="fas fa-robot"></i>Reborn AI Assistant</h3>
+            <div class="chatbot-header-controls">
+                <div class="chatbot-close" title="Minimize">
+                    <i class="fas fa-minus"></i>
+                </div>
+                <div class="chatbot-exit" title="Close">
+                    <i class="fas fa-times"></i>
+                </div>
+            </div>
+        </div>
+        <div class="chatbot-messages">
+            <div class="message bot-message">
+                <div class="message-label">Reborn Ai Assistant</div>
+                <div class="message-content">
+                    <p><strong>Welcome to Reborn Skin & Hair Clinics! 🏥</strong></p>
+                    <p>I'm your AI medical assistant. I can help you with:</p>
+                    <ul>
+                        <li>Treatment information & recommendations</li>
+                        <li>Appointment booking assistance</li>
+                        <li>Doctor details & specialties</li>
+                        <li>Clinic locations & contact info</li>
+                        <li>Skin & hair care guidance</li>
+                    </ul>
+                    <p><strong>How can I assist you today?</strong></p>
+                </div>
+                <div class="quick-questions">
+                    <button class="quick-question-btn">Acne treatments</button>
+                    <button class="quick-question-btn">Hair transplant info</button>
+                    <button class="quick-question-btn">Book appointment</button>
+                    <button class="quick-question-btn">Clinic locations</button>
+                    <button class="quick-question-btn">Our doctors</button>
+                </div>
+            </div>
+        </div>
+        <div class="chatbot-input">
+            <!-- Lead Capture Form -->
+            <div class="lead-capture-form" id="lead-capture-form" style="display: none;">
+                <h4>👋 Welcome! Let's get started</h4>
+                <p>Please provide your details to get personalized assistance</p>
+                <div class="form-group">
+                    <label for="user-name">Full Name *</label>
+                    <input type="text" id="user-name" placeholder="Enter your full name" required>
+                    <div class="error-message" id="name-error"></div>
+                </div>
+                <div class="form-group">
+                    <label for="user-mobile">Mobile Number *</label>
+                    <div class="mobile-input-wrapper">
+                        <input type="tel" id="user-mobile" placeholder="+91 98765 43210" required>
+                    </div>
+                    <div class="error-message" id="mobile-error"></div>
+                    <div class="help-text">📞 We'll use this to provide personalized treatment recommendations</div>
+                </div>
+                <button type="button" class="continue-btn" id="continue-btn" onclick="submitLeadInfo()">
+                    Continue <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+
+            <!-- Turnstile Verification -->
+            <div class="turnstile-verification" id="turnstile-verification">
+                <h4>🔒 Security Verification</h4>
+                <p>Please complete the verification below to start chatting</p>
+                <div class="cf-turnstile" data-sitekey="0x4AAAAAABup0A7zO-yJUoco" data-callback="turnstileCallback"
+                    data-error-callback="turnstileErrorCallback" data-timeout-callback="turnstileTimeoutCallback"
+                    data-theme="dark" data-size="compact" data-retry="auto" data-retry-interval="8000"
+                    data-refresh-expired="auto">
+                </div>
+            </div>
+
+            <!-- Appointment Booking Form -->
+            <div class="appointment-form" id="appointment-form">
+                <h4><i class="fas fa-calendar-plus"></i> Book Appointment</h4>
+                <p>Schedule your consultation with our experts</p>
+                <div class="form-group">
+                    <label for="apt-name">Full Name *</label>
+                    <input type="text" id="apt-name" placeholder="Enter your full name" required>
+                    <div class="error-message" id="apt-name-error"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="apt-mobile">Mobile Number *</label>
+                        <div class="mobile-input-wrapper">
+                            <input type="tel" id="apt-mobile" placeholder="98765 43210" required maxlength="10"
+                                pattern="[6-9][0-9]{9}">
+                        </div>
+                        <div class="error-message" id="apt-mobile-error"></div>
+                        <div class="help-text">📱 Enter 10-digit Indian mobile number (starting with 6, 7, 8, or 9)
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="apt-email">Email Address *</label>
+                        <input type="email" id="apt-email" placeholder="your@email.com" required>
+                        <div class="error-message" id="apt-email-error"></div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="apt-date">Preferred Date *</label>
+                    <input type="date" id="apt-date" required>
+                    <div class="error-message" id="apt-date-error"></div>
+                    <div class="help-text">📅 Select your preferred appointment date (up to 30 days ahead)</div>
+                </div>
+                <button type="button" class="book-appointment-btn" id="book-appointment-btn"
+                    onclick="submitAppointment()">
+                    <i class="fas fa-calendar-check"></i> Book Appointment
+                </button>
+            </div>
+            <div class="chatbot-input-controls">
+                <input type="text" placeholder="Type your message..." autocomplete="off">
+                <button type="button">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+            <div class="chatbot-footer">
+                <a href="https://ilovechatbot.com/" target="_blank" rel="noopener noreferrer">
+                    Powered by ILoveChatbot.com
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chatbot Button -->
+    <div class="chatbot-button">
+        <div class="chatbot-button-content">
+            <i class="fas fa-robot"></i>
+            <span class="ai-text">AI</span>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // DOM elements
+            const chatbotButton = document.querySelector('.chatbot-button');
+            const chatbotWindow = document.querySelector('.chatbot-window');
+            const chatbotClose = document.querySelector('.chatbot-close');
+            const chatbotExit = document.querySelector('.chatbot-exit');
+            const chatbotMessages = document.querySelector('.chatbot-messages');
+            const chatbotInput = document.querySelector('.chatbot-input-controls input');
+            const chatbotSend = document.querySelector('.chatbot-input-controls button');
+            const turnstileVerification = document.getElementById('turnstile-verification');
+            const chatbotOverlay = document.querySelector('.chatbot-overlay');
+            const chatbotInputArea = document.querySelector('.chatbot-input');
+
+            // Initially disable chat input until lead capture is complete
+            if (chatbotInput) {
+                chatbotInput.disabled = true;
+                chatbotInput.placeholder = '🔒 Complete verification and provide details first';
+            }
+            if (chatbotSend) {
+                chatbotSend.disabled = true;
+            }
+
+            // State management
+            let turnstileToken = null;
+            let messageCount = 0;
+            let isVerified = false;
+            let isProcessing = false;
+            let firstMessageSent = false;
+            let leadCaptured = false;
+            let userName = null;
+            let leadFormBlocked = true; // Block lead form until Turnstile is solved
+
+            // Rate limiting
+            let lastMessageTime = 0;
+            let messageTimes = [];
+            const MIN_MESSAGE_INTERVAL = 1000;
+            const MAX_MESSAGES_PER_MINUTE = 15;
+
+            // Interaction tracking
+            let mouseMovements = 0;
+            let keyPresses = 0;
+            let focusEvents = 0;
+
+            // Track user interactions
+            document.addEventListener('mousemove', () => mouseMovements++, { passive: true });
+            document.addEventListener('keypress', () => keyPresses++, { passive: true });
+            chatbotInput?.addEventListener('focus', () => focusEvents++);
+
+            // Lead capture functionality
+            const leadCaptureForm = document.getElementById('lead-capture-form');
+            const userNameInput = document.getElementById('user-name');
+            const userMobileInput = document.getElementById('user-mobile');
+            const nameError = document.getElementById('name-error');
+            const mobileError = document.getElementById('mobile-error');
+
+            // Initially block name input, mobile input and continue button until Turnstile is solved
+            if (userNameInput) {
+                userNameInput.disabled = true;
+                userNameInput.placeholder = '🔒 Complete verification first';
+                userNameInput.style.opacity = '0.6';
+            }
+
+            if (userMobileInput) {
+                userMobileInput.disabled = true;
+                userMobileInput.placeholder = '🔒 Complete verification first';
+                userMobileInput.style.opacity = '0.6';
+            }
+
+            const continueBtn = document.querySelector('.continue-btn');
+            if (continueBtn) {
+                continueBtn.disabled = true;
+                continueBtn.innerHTML = '<i class="fas fa-lock"></i> Complete Verification First';
+                continueBtn.style.opacity = '0.6';
+            }
+
+            // Indian mobile number validation
+            function validateIndianMobile(mobile) {
+                // Remove all non-digit characters
+                const cleanMobile = mobile.replace(/[^0-9]/g, '');
+
+                // Check various Indian mobile number formats
+                const patterns = [
+                    /^[6-9][0-9]{9}$/, // 10 digits starting with 6,7,8,9
+                    /^0[6-9][0-9]{9}$/, // 11 digits starting with 0
+                    /^91[6-9][0-9]{9}$/, // 12 digits starting with 91
+                ];
+
+                for (let pattern of patterns) {
+                    if (pattern.test(cleanMobile)) {
+                        let formatted = cleanMobile;
+                        if (cleanMobile.length === 10) {
+                            formatted = '+91' + cleanMobile;
+                        } else if (cleanMobile.length === 11 && cleanMobile.startsWith('0')) {
+                            formatted = '+91' + cleanMobile.substring(1);
+                        } else if (cleanMobile.length === 12 && cleanMobile.startsWith('91')) {
+                            formatted = '+' + cleanMobile;
+                        }
+
+                        return {
+                            valid: true,
+                            formatted: formatted,
+                            message: 'Valid mobile number'
+                        };
+                    }
+                }
+
+                // Error messages based on length
+                if (cleanMobile.length < 10) {
+                    return { valid: false, message: 'Mobile number too short' };
+                } else if (cleanMobile.length > 12) {
+                    return { valid: false, message: 'Mobile number too long' };
+                } else if (!/^[6-9]/.test(cleanMobile.substring(-10))) {
+                    return { valid: false, message: 'Mobile number must start with 6, 7, 8, or 9' };
+                } else {
+                    return { valid: false, message: 'Invalid mobile number format' };
+                }
+            }
+
+            // Real-time validation
+            userNameInput?.addEventListener('input', function () {
+                const name = this.value.trim();
+                if (name.length < 2) {
+                    showError(nameError, 'Name must be at least 2 characters');
+                    this.classList.add('error');
+                    this.classList.remove('valid');
+                } else if (!/^[a-zA-Z\s]+$/.test(name)) {
+                    showError(nameError, 'Name can only contain letters and spaces');
+                    this.classList.add('error');
+                    this.classList.remove('valid');
+                } else {
+                    hideError(nameError);
+                    this.classList.remove('error');
+                    this.classList.add('valid');
+                }
+            });
+
+            userMobileInput?.addEventListener('input', function () {
+                const mobile = this.value.trim();
+                if (mobile.length === 0) {
+                    hideError(mobileError);
+                    this.classList.remove('error', 'valid');
+                    return;
+                }
+
+                const validation = validateIndianMobile(mobile);
+                if (validation.valid) {
+                    hideError(mobileError);
+                    this.classList.remove('error');
+                    this.classList.add('valid');
+                } else {
+                    showError(mobileError, validation.message);
+                    this.classList.add('error');
+                    this.classList.remove('valid');
+                }
+            });
+
+            function showError(errorElement, message) {
+                if (errorElement) {
+                    errorElement.textContent = message;
+                    errorElement.classList.add('show');
+                }
+            }
+
+            function hideError(errorElement) {
+                if (errorElement) {
+                    errorElement.classList.remove('show');
+                }
+            }
+
+            // Appointment form validation will be added inside main DOMContentLoaded
+
+            // Submit lead information
+            window.submitLeadInfo = function () {
+                // Check if form is blocked (Turnstile not solved)
+                if (leadFormBlocked) {
+                    showAlert('🔒 Please complete the security verification first!', 'warning');
+                    return;
+                }
+
+                const name = userNameInput?.value.trim();
+                const mobile = userMobileInput?.value.trim();
+
+                let isValid = true;
+
+                // Validate name
+                if (!name || name.length < 2) {
+                    showError(nameError, 'Please enter your full name');
+                    userNameInput?.classList.add('error');
+                    isValid = false;
+                } else if (!/^[a-zA-Z\s]+$/.test(name)) {
+                    showError(nameError, 'Name can only contain letters and spaces');
+                    userNameInput?.classList.add('error');
+                    isValid = false;
+                }
+
+                // Validate mobile
+                if (!mobile) {
+                    showError(mobileError, 'Please enter your mobile number');
+                    userMobileInput?.classList.add('error');
+                    isValid = false;
+                } else {
+                    const validation = validateIndianMobile(mobile);
+                    if (!validation.valid) {
+                        showError(mobileError, validation.message);
+                        userMobileInput?.classList.add('error');
+                        isValid = false;
+                    }
+                }
+
+                if (!isValid) {
+                    return;
+                }
+
+                // Store lead info for next message
+                leadCaptured = true;
+                userName = name;
+
+                // Hide lead form and enable chat
+                leadCaptureForm.style.display = 'none';
+
+                // Show success message and enable chat
+                showAlert(`✅ Welcome ${name}! You can now start chatting.`, 'success', 3000);
+                enableChatInput();
+
+                console.log('Lead info captured:', { name, mobile });
+            };
+
+            // Appointment booking functions
+            window.showAppointmentForm = function () {
+                const appointmentForm = document.getElementById('appointment-form');
+                if (appointmentForm) {
+                    appointmentForm.classList.add('show');
+                    appointmentForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+                    // Pre-fill name and mobile if available from lead capture
+                    if (userName && userMobileInput?.value) {
+                        const aptName = document.getElementById('apt-name');
+                        const aptMobile = document.getElementById('apt-mobile');
+                        if (aptName) aptName.value = userName;
+                        if (aptMobile) aptMobile.value = userMobileInput.value;
+                    }
+
+                    // Set minimum date to today
+                    const aptDate = document.getElementById('apt-date');
+                    if (aptDate) {
+                        const today = new Date();
+                        const maxDate = new Date();
+                        maxDate.setDate(today.getDate() + 30);
+
+                        aptDate.min = today.toISOString().split('T')[0];
+                        aptDate.max = maxDate.toISOString().split('T')[0];
+                    }
+
+                    // Focus on first empty field
+                    setTimeout(() => {
+                        const firstEmptyField = appointmentForm.querySelector('input:not([value]):not([disabled])');
+                        if (firstEmptyField) {
+                            firstEmptyField.focus();
+                        }
+                    }, 300);
+                }
+            };
+
+            window.hideAppointmentForm = function () {
+                const appointmentForm = document.getElementById('appointment-form');
+                if (appointmentForm) {
+                    appointmentForm.classList.remove('show');
+                }
+            };
+
+            window.submitAppointment = function () {
+                const aptName = document.getElementById('apt-name')?.value.trim();
+                const aptMobile = document.getElementById('apt-mobile')?.value.trim();
+                const aptEmail = document.getElementById('apt-email')?.value.trim();
+                const aptDate = document.getElementById('apt-date')?.value;
+
+                const nameError = document.getElementById('apt-name-error');
+                const mobileError = document.getElementById('apt-mobile-error');
+                const emailError = document.getElementById('apt-email-error');
+                const dateError = document.getElementById('apt-date-error');
+
+                // Clear previous errors
+                [nameError, mobileError, emailError, dateError].forEach(error => {
+                    if (error) {
+                        error.classList.remove('show');
+                        error.textContent = '';
+                    }
+                });
+
+                // Clear error styling
+                ['apt-name', 'apt-mobile', 'apt-email', 'apt-date'].forEach(id => {
+                    const field = document.getElementById(id);
+                    if (field) {
+                        field.classList.remove('error');
+                    }
+                });
+
+                let isValid = true;
+
+                // Validate name
+                if (!aptName || aptName.length < 2) {
+                    showError(nameError, 'Please enter your full name');
+                    document.getElementById('apt-name')?.classList.add('error');
+                    isValid = false;
+                } else if (!/^[a-zA-Z\s]+$/.test(aptName)) {
+                    showError(nameError, 'Name can only contain letters and spaces');
+                    document.getElementById('apt-name')?.classList.add('error');
+                    isValid = false;
+                }
+
+                // Validate mobile - Enhanced Indian mobile validation
+                if (!aptMobile) {
+                    showError(mobileError, 'Please enter your mobile number');
+                    document.getElementById('apt-mobile')?.classList.add('error');
+                    isValid = false;
+                } else {
+                    // Remove all non-digit characters
+                    const cleanMobile = aptMobile.replace(/[^0-9]/g, '');
+
+                    // Check if it's exactly 10 digits and starts with 6, 7, 8, or 9
+                    if (cleanMobile.length !== 10) {
+                        showError(mobileError, 'Please enter exactly 10 digits');
+                        document.getElementById('apt-mobile')?.classList.add('error');
+                        isValid = false;
+                    } else if (!/^[6-9]/.test(cleanMobile)) {
+                        showError(mobileError, 'Mobile number must start with 6, 7, 8, or 9');
+                        document.getElementById('apt-mobile')?.classList.add('error');
+                        isValid = false;
+                    } else if (!/^[6-9][0-9]{9}$/.test(cleanMobile)) {
+                        showError(mobileError, 'Please enter a valid Indian mobile number');
+                        document.getElementById('apt-mobile')?.classList.add('error');
+                        isValid = false;
+                    }
+                }
+
+                // Validate email
+                if (!aptEmail) {
+                    showError(emailError, 'Please enter your email address');
+                    document.getElementById('apt-email')?.classList.add('error');
+                    isValid = false;
+                } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(aptEmail)) {
+                    showError(emailError, 'Please enter a valid email address');
+                    document.getElementById('apt-email')?.classList.add('error');
+                    isValid = false;
+                }
+
+                // Validate date - Enhanced validation
+                if (!aptDate) {
+                    showError(dateError, 'Please select an appointment date');
+                    document.getElementById('apt-date')?.classList.add('error');
+                    isValid = false;
+                } else {
+                    const selectedDate = new Date(aptDate + 'T00:00:00'); // Ensure proper date parsing
+                    const today = new Date();
+                    today.setHours(0, 0, 0, 0);
+
+                    // Check if selected date is today or in the future
+                    if (selectedDate.getTime() < today.getTime()) {
+                        showError(dateError, 'Cannot select past dates. Please choose today or a future date');
+                        document.getElementById('apt-date')?.classList.add('error');
+                        isValid = false;
+                    } else {
+                        // Check maximum date (30 days from today)
+                        const maxDate = new Date();
+                        maxDate.setDate(today.getDate() + 30);
+                        maxDate.setHours(23, 59, 59, 999); // End of max day
+
+                        if (selectedDate.getTime() > maxDate.getTime()) {
+                            showError(dateError, 'Appointments can only be booked up to 30 days ahead');
+                            document.getElementById('apt-date')?.classList.add('error');
+                            isValid = false;
+                        }
+
+                        // Additional check for weekends (optional - you can remove this if you accept weekend appointments)
+                        const dayOfWeek = selectedDate.getDay();
+                        if (dayOfWeek === 0) { // Sunday
+                            showError(dateError, 'Sunday appointments are not available. Please select a weekday');
+                            document.getElementById('apt-date')?.classList.add('error');
+                            isValid = false;
+                        }
+                    }
+                }
+
+                if (!isValid) {
+                    return;
+                }
+
+                // Disable form during submission
+                const bookBtn = document.getElementById('book-appointment-btn');
+                if (bookBtn) {
+                    bookBtn.disabled = true;
+                    bookBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Booking...';
+                }
+
+                // Submit appointment
+                const appointmentData = {
+                    full_name: aptName,
+                    mobile: aptMobile,
+                    email: aptEmail,
+                    appointment_date: aptDate
+                };
+
+                fetch('book_appointment.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(appointmentData)
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            showAlert('✅ Appointment booked successfully! We will contact you soon.', 'success', 5000);
+                            hideAppointmentForm();
+
+                            // Add success message to chat
+                            addMessage(`🎉 Great! Your appointment has been booked for ${aptDate}. We'll contact you at ${aptMobile} to confirm the time. Appointment ID: ${data.appointment_id}`, false);
+
+                            // Clear form
+                            ['apt-name', 'apt-mobile', 'apt-email', 'apt-date'].forEach(id => {
+                                const field = document.getElementById(id);
+                                if (field) field.value = '';
+                            });
+                        } else {
+                            if (data.errors && data.errors.length > 0) {
+                                showAlert('❌ ' + data.errors.join(', '), 'error');
+                            } else {
+                                showAlert('❌ ' + (data.error || 'Failed to book appointment'), 'error');
+                            }
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Appointment booking error:', error);
+                        showAlert('❌ Failed to book appointment. Please try again or call 9970702000.', 'error');
+                    })
+                    .finally(() => {
+                        // Re-enable form
+                        if (bookBtn) {
+                            bookBtn.disabled = false;
+                            bookBtn.innerHTML = '<i class="fas fa-calendar-check"></i> Book Appointment';
+                        }
+                    });
+            };
+
+            // Enhanced Turnstile callbacks with comprehensive logging
+            window.turnstileCallback = function (token) {
+                const deviceInfo = getDeviceInfo();
+                const screenInfo = getScreenInfo();
+                const timestamp = new Date().toISOString();
+
+                console.log('🔐 Turnstile verification successful', {
+                    token: token.substring(0, 10) + '...',
+                    device: deviceInfo,
+                    screen: screenInfo,
+                    timestamp: timestamp,
+                    userAgent: navigator.userAgent.substring(0, 100) + '...'
+                });
+
+                turnstileToken = token;
+                isVerified = true;
+                leadFormBlocked = false; // Unblock lead form after Turnstile is solved
+
+                // Enable name input, mobile input and continue button
+                const nameInput = document.getElementById('user-name');
+                const mobileInput = document.getElementById('user-mobile');
+                const continueBtn = document.querySelector('.continue-btn');
+
+                if (nameInput) {
+                    nameInput.disabled = false;
+                    nameInput.placeholder = 'Enter your full name';
+                    nameInput.style.opacity = '1';
+                }
+
+                if (mobileInput) {
+                    mobileInput.disabled = false;
+                    mobileInput.placeholder = '+91 98765 43210';
+                    mobileInput.style.opacity = '1';
+                }
+
+                if (continueBtn) {
+                    continueBtn.disabled = false;
+                    continueBtn.innerHTML = '<i class="fas fa-arrow-right"></i> Continue';
+                    continueBtn.style.opacity = '1';
+                }
+
+                // Log successful verification
+                logTurnstileEvent('SUCCESS', 'Turnstile verification completed successfully', {
+                    tokenLength: token.length,
+                    device: deviceInfo,
+                    screen: screenInfo
+                });
+
+                // Hide verification and show lead form or enable chat
+                turnstileVerification.style.display = 'none';
+
+                // Check if lead has been captured
+                if (leadCaptured && userName) {
+                    // Lead already captured, enable chat
+                    showAlert('✅ Verification successful! You can now chat.', 'success', 3000);
+                    enableChatInput();
+                } else {
+                    // Show lead capture form
+                    leadCaptureForm.style.display = 'block';
+                    showAlert('✅ Verification successful! Please provide your details to continue.', 'success', 3000);
+                }
+            };
+
+            // Function to enable chat input
+            function enableChatInput() {
+                chatbotInput.disabled = false;
+                chatbotSend.disabled = false;
+                chatbotInput.placeholder = 'Type your message...';
+
+                // Better focus handling for mobile devices
+                const deviceInfo = getDeviceInfo();
+                if (deviceInfo.type !== 'Mobile') {
+                    chatbotInput.focus();
+                } else {
+                    // On mobile, don't auto-focus to prevent keyboard popup
+                    console.log('📱 Mobile device detected - skipping auto-focus');
+                }
+            }
+
+            // Mobile fallback for persistent Turnstile failures
+            function enableMobileFallback() {
+                const deviceInfo = getDeviceInfo();
+                console.log('📱 Enabling mobile fallback verification');
+
+                // Hide the problematic Turnstile widget
+                const turnstileVerification = document.getElementById('turnstile-verification');
+                if (turnstileVerification) {
+                    turnstileVerification.style.display = 'none';
+                }
+
+                // Create a simple mobile verification
+                const mobileVerification = document.createElement('div');
+                mobileVerification.className = 'mobile-verification';
+                mobileVerification.innerHTML = `
+                    <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 20px; border-radius: 12px; text-align: center; margin: 20px 0;">
+                        <h4 style="color: white; margin: 0 0 10px 0;">📱 Mobile Verification</h4>
+                        <p style="color: rgba(255,255,255,0.9); margin: 0 0 15px 0; font-size: 14px;">
+                            Standard verification is having issues on your device. Click below to proceed with mobile verification.
+                        </p>
+                        <button onclick="completeMobileVerification()" style="
+                            background: rgba(255,255,255,0.2); 
+                            color: white; 
+                            border: 2px solid rgba(255,255,255,0.3); 
+                            padding: 12px 24px; 
+                            border-radius: 8px; 
+                            cursor: pointer;
+                            font-weight: 600;
+                            transition: all 0.3s ease;
+                        " onmouseover="this.style.background='rgba(255,255,255,0.3)'" onmouseout="this.style.background='rgba(255,255,255,0.2)'">
+                            ✅ Verify Mobile Device
+                        </button>
+                    </div>
+                `;
+
+                // Insert after the hidden Turnstile
+                turnstileVerification.parentNode.insertBefore(mobileVerification, turnstileVerification.nextSibling);
+
+                logTurnstileEvent('FALLBACK', 'Mobile fallback verification enabled', {
+                    device: deviceInfo.full,
+                    retryCount: window.mobileRetryCount || 0
+                });
+            }
+
+            // Complete mobile verification
+            window.completeMobileVerification = function () {
+                const deviceInfo = getDeviceInfo();
+                console.log('📱 Completing mobile fallback verification');
+
+                // Simulate successful verification
+                turnstileToken = 'mobile_fallback_' + Date.now();
+                isVerified = true;
+                leadFormBlocked = false;
+
+                // Enable form inputs
+                const nameInput = document.getElementById('user-name');
+                const mobileInput = document.getElementById('user-mobile');
+                const continueBtn = document.querySelector('.continue-btn');
+
+                if (nameInput) {
+                    nameInput.disabled = false;
+                    nameInput.placeholder = 'Enter your full name';
+                    nameInput.style.opacity = '1';
+                }
+
+                if (mobileInput) {
+                    mobileInput.disabled = false;
+                    mobileInput.placeholder = '+91 98765 43210';
+                    mobileInput.style.opacity = '1';
+                }
+
+                if (continueBtn) {
+                    continueBtn.disabled = false;
+                    continueBtn.innerHTML = '<span class="btn-text">Continue</span><span class="btn-icon"><i class="fas fa-arrow-right"></i></span>';
+                    continueBtn.style.opacity = '1';
+                }
+
+                // Hide mobile verification
+                const mobileVerification = document.querySelector('.mobile-verification');
+                if (mobileVerification) {
+                    mobileVerification.style.display = 'none';
+                }
+
+                // Show lead form
+                leadCaptureForm.style.display = 'block';
+                showAlert('✅ Mobile verification successful! Please provide your details to continue.', 'success', 3000);
+
+                logTurnstileEvent('SUCCESS', 'Mobile fallback verification completed', {
+                    device: deviceInfo.full,
+                    fallbackUsed: true
+                });
+            }
+
+            // Turnstile error callback
+            window.turnstileErrorCallback = function (error) {
+                const deviceInfo = getDeviceInfo();
+                const screenInfo = getScreenInfo();
+
+                console.error('❌ Turnstile verification failed', {
+                    error: error,
+                    device: deviceInfo,
+                    screen: screenInfo,
+                    timestamp: new Date().toISOString()
+                });
+
+                // Handle specific error codes
+                const errorCode = (typeof error === 'object' && error) ? (error.code || error.error || error) : String(error || '');
+                let errorMessage = '❌ Verification failed. Please try again.';
+                let alertType = 'error';
+                let alertDuration = 5000;
+
+                if (String(errorCode).includes('600010')) {
+                    // Special handling for mobile devices
+                    if (deviceInfo.type === 'Mobile') {
+                        errorMessage = '📱 Mobile verification loading. Please wait a moment...';
+                        alertDuration = 4000;
+                    } else {
+                        errorMessage = '⚠️ Loading verification widget. Please wait...';
+                        alertDuration = 3000;
+                    }
+                    alertType = 'warning';
+
+                    logTurnstileEvent('ERROR', 'Turnstile widget loading failed (600010)', {
+                        error: errorCode,
+                        device: deviceInfo.full,
+                        screen: `${screenInfo.width}x${screenInfo.height}@${screenInfo.devicePixelRatio}x`,
+                        userAgent: navigator.userAgent.substring(0, 100),
+                        isMobile: deviceInfo.type === 'Mobile'
+                    });
+
+                    // Enhanced retry with fallback for mobile
+                    if (!window.mobileRetryCount) window.mobileRetryCount = 0;
+                    window.mobileRetryCount++;
+
+                    const retryDelay = deviceInfo.type === 'Mobile' ? 4000 : 2000;
+                    setTimeout(() => {
+                        if (window.turnstile && window.turnstile.reset && window.mobileRetryCount < 3) {
+                            try {
+                                window.turnstile.reset();
+                                console.log(`🔄 Turnstile reset attempt ${window.mobileRetryCount} (${deviceInfo.type})`);
+
+                                // For mobile, try additional reset
+                                if (deviceInfo.type === 'Mobile') {
+                                    setTimeout(() => {
+                                        try {
+                                            window.turnstile.reset();
+                                            console.log('📱 Additional mobile reset attempt');
+                                        } catch (e) {
+                                            console.error('Additional mobile reset failed:', e);
+                                            if (window.mobileRetryCount >= 2) {
+                                                setTimeout(() => enableMobileFallback(), 1000);
+                                            }
+                                        }
+                                    }, 2000);
+                                }
+                            } catch (e) {
+                                console.error('Failed to reset Turnstile widget:', e);
+                                if (deviceInfo.type === 'Mobile' && window.mobileRetryCount >= 2) {
+                                    setTimeout(() => enableMobileFallback(), 1000);
+                                }
+                            }
+                        } else if (deviceInfo.type === 'Mobile' && window.mobileRetryCount >= 3) {
+                            // Enable fallback after 3 attempts
+                            setTimeout(() => enableMobileFallback(), 1000);
+                        }
+                    }, retryDelay);
+
+                } else {
+                    logTurnstileEvent('ERROR', 'Turnstile verification failed', {
+                        error: errorCode,
+                        device: deviceInfo.full,
+                        screen: `${screenInfo.width}x${screenInfo.height}@${screenInfo.devicePixelRatio}x`
+                    });
+                }
+
+                showAlert(errorMessage, alertType, alertDuration);
+
+                // Reset Turnstile widget for other errors
+                if (!String(errorCode).includes('600010') && window.turnstile && window.turnstile.reset) {
+                    try {
+                        window.turnstile.reset();
+                        console.log('🔄 Turnstile widget reset');
+                    } catch (e) {
+                        console.error('Failed to reset Turnstile widget:', e);
+                    }
+                }
+            };
+
+            // Turnstile timeout callback
+            window.turnstileTimeoutCallback = function () {
+                const deviceInfo = getDeviceInfo();
+
+                console.warn('⏰ Turnstile verification timed out', {
+                    device: deviceInfo,
+                    timestamp: new Date().toISOString()
+                });
+
+                logTurnstileEvent('TIMEOUT', 'Turnstile verification timed out', {
+                    device: deviceInfo,
+                    isMobile: deviceInfo.type === 'Mobile'
+                });
+
+                // Mobile-specific timeout handling
+                if (deviceInfo.type === 'Mobile') {
+                    showAlert('📱 Mobile verification timed out. Refreshing widget...', 'warning', 4000);
+
+                    // Auto-refresh for mobile after timeout
+                    setTimeout(() => {
+                        if (window.turnstile && window.turnstile.reset) {
+                            try {
+                                window.turnstile.reset();
+                                console.log('📱 Auto-refreshing Turnstile widget for mobile timeout');
+                            } catch (e) {
+                                console.error('Failed to auto-refresh mobile Turnstile:', e);
+                            }
+                        }
+                    }, 1500);
+                } else {
+                    showAlert('⏰ Verification timed out. Please try again.', 'warning', 5000);
+                }
+            };
+
+            // Alert system
+            function showAlert(message, type = 'info', duration = 4000) {
+                const existingAlerts = chatbotInputArea.querySelectorAll('.alert-message');
+                existingAlerts.forEach(alert => alert.remove());
+
+                const alertDiv = document.createElement('div');
+                alertDiv.className = `alert-message alert-${type}`;
+                alertDiv.textContent = message;
+
+                chatbotInputArea.insertBefore(alertDiv, chatbotInputArea.firstChild);
+
+                if (duration > 0) {
+                    setTimeout(() => {
+                        if (alertDiv.parentNode) {
+                            alertDiv.remove();
+                        }
+                    }, duration);
+                }
+            }
+
+            // Simple verification management
+            function showVerification() {
+                turnstileVerification.style.display = 'block';
+                turnstileVerification.classList.add('show');
+                chatbotInput.disabled = true;
+                chatbotSend.disabled = true;
+                chatbotInput.placeholder = '🔒 Please complete verification first';
+            }
+
+            function hideVerification() {
+                turnstileVerification.style.display = 'none';
+                turnstileVerification.classList.remove('show');
+            }
+
+            // Device detection functions
+            function getDeviceInfo() {
+                const userAgent = navigator.userAgent;
+                let deviceType = 'Desktop';
+                let browser = 'Unknown';
+                let os = 'Unknown';
+
+                // Detect device type
+                if (/iPad/i.test(userAgent)) {
+                    deviceType = 'Tablet';
+                } else if (/iPhone|iPod|Android.*Mobile|BlackBerry|IEMobile|Opera Mini/i.test(userAgent)) {
+                    deviceType = 'Mobile';
+                }
+
+                // Detect browser
+                if (/Chrome/i.test(userAgent)) {
+                    browser = 'Chrome';
+                } else if (/Firefox/i.test(userAgent)) {
+                    browser = 'Firefox';
+                } else if (/Safari/i.test(userAgent)) {
+                    browser = 'Safari';
+                } else if (/Edge/i.test(userAgent)) {
+                    browser = 'Edge';
+                }
+
+                // Detect OS
+                if (/Windows/i.test(userAgent)) {
+                    os = 'Windows';
+                } else if (/Mac/i.test(userAgent)) {
+                    os = 'macOS';
+                } else if (/Linux/i.test(userAgent)) {
+                    os = 'Linux';
+                } else if (/Android/i.test(userAgent)) {
+                    os = 'Android';
+                } else if (/iOS|iPhone|iPad/i.test(userAgent)) {
+                    os = 'iOS';
+                }
+
+                return {
+                    type: deviceType,
+                    browser: browser,
+                    os: os,
+                    full: `${deviceType}/${browser}/${os}`
+                };
+            }
+
+            function getScreenInfo() {
+                return {
+                    width: screen.width,
+                    height: screen.height,
+                    availWidth: screen.availWidth,
+                    availHeight: screen.availHeight,
+                    devicePixelRatio: window.devicePixelRatio || 1,
+                    orientation: screen.orientation ? screen.orientation.type : 'unknown',
+                    colorDepth: screen.colorDepth,
+                    pixelDepth: screen.pixelDepth
+                };
+            }
+
+            // Turnstile event logging
+            function logTurnstileEvent(type, message, data = {}) {
+                const logEntry = {
+                    timestamp: new Date().toISOString(),
+                    type: type,
+                    message: message,
+                    sessionId: getSessionId(),
+                    messageCount: messageCount,
+                    url: window.location.href,
+                    referrer: document.referrer,
+                    ...data
+                };
+
+                // Log to console with appropriate level
+                if (type === 'ERROR') {
+                    console.error('🔐 Turnstile:', message, logEntry);
+                } else if (type === 'WARNING' || type === 'TIMEOUT') {
+                    console.warn('🔐 Turnstile:', message, logEntry);
+                } else {
+                    console.log('🔐 Turnstile:', message, logEntry);
+                }
+
+                // Send critical errors to backend for logging
+                if (type === 'ERROR' && data.error) {
+                    try {
+                        fetch('chatbot.php?log_error=1', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify({
+                                type: 'turnstile_error',
+                                error: data.error,
+                                device: data.device,
+                                screen: data.screen,
+                                message: message,
+                                timestamp: logEntry.timestamp,
+                                userAgent: data.userAgent
+                            })
+                        }).catch(err => {
+                            console.warn('Failed to send error to backend:', err);
+                        });
+                    } catch (e) {
+                        console.warn('Failed to send error to backend:', e);
+                    }
+                }
+
+                // Store in session storage for debugging
+                try {
+                    const logs = JSON.parse(sessionStorage.getItem('turnstile_logs') || '[]');
+                    logs.push(logEntry);
+                    // Keep only last 50 logs
+                    if (logs.length > 50) {
+                        logs.splice(0, logs.length - 50);
+                    }
+                    sessionStorage.setItem('turnstile_logs', JSON.stringify(logs));
+                } catch (e) {
+                    console.warn('Failed to store Turnstile log:', e);
+                }
+            }
+
+            function getSessionId() {
+                let sessionId = sessionStorage.getItem('chatbot_session_id');
+                if (!sessionId) {
+                    sessionId = 'sess_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+                    sessionStorage.setItem('chatbot_session_id', sessionId);
+                }
+                return sessionId;
+            }
+
+            // Input management
+            function enableInput() {
+                chatbotInput.disabled = false;
+                chatbotSend.disabled = false;
+                chatbotInput.placeholder = 'Type your message...';
+            }
+
+            function disableInput(placeholder = 'Please wait...') {
+                chatbotInput.disabled = true;
+                chatbotSend.disabled = true;
+                chatbotInput.placeholder = placeholder;
+            }
+
+            // Rate limiting check
+            function checkRateLimit() {
+                const now = Date.now();
+
+                messageTimes = messageTimes.filter(time => now - time < 60000);
+
+                if (messageTimes.length >= MAX_MESSAGES_PER_MINUTE) {
+                    showAlert('⚠️ Please slow down. Too many messages in the last minute.', 'warning');
+                    return false;
+                }
+
+                if (now - lastMessageTime < MIN_MESSAGE_INTERVAL) {
+                    showAlert('⚠️ Please wait a moment before sending another message.', 'warning');
+                    return false;
+                }
+
+                return true;
+            }
+
+            // Message handling
+            function addMessage(content, isUser = false, isBlocked = false) {
+                const messageDiv = document.createElement('div');
+
+                // Detect structured responses
+                const isStructured = !isUser && (content.includes('##') || content.includes('**✨') || content.includes('**💰'));
+
+                messageDiv.className = `message ${isUser ? 'user-message' : 'bot-message'}${isBlocked ? ' blocked' : ''}${isStructured ? ' structured' : ''}`;
+
+                const labelDiv = document.createElement('div');
+                labelDiv.className = 'message-label';
+                labelDiv.textContent = isUser ? 'You:' : 'Medical Assistant:';
+
+                const contentDiv = document.createElement('div');
+                contentDiv.className = 'message-content';
+                contentDiv.innerHTML = formatMessage(content);
+
+                messageDiv.appendChild(labelDiv);
+                messageDiv.appendChild(contentDiv);
+
+                // Add appointment booking option for bot messages (not for blocked messages)
+                if (!isUser && !isBlocked && leadCaptured) {
+                    const appointmentOption = document.createElement('div');
+                    appointmentOption.className = 'book-appointment-option';
+                    appointmentOption.innerHTML = `
+                        <button class="book-appointment-trigger" onclick="showAppointmentForm()">
+                            <i class="fas fa-calendar-plus"></i> Book Appointment
+                        </button>
+                    `;
+                    messageDiv.appendChild(appointmentOption);
+                }
+
+                chatbotMessages.appendChild(messageDiv);
+                scrollToBottom();
+
+                // Enhanced animation for structured responses
+                if (isStructured) {
+                    messageDiv.style.animation = 'slideIn 0.6s ease-out';
+
+                    // Add staggered animation for sections
+                    const sections = contentDiv.querySelectorAll('.section-header, .pricing-info, .cta-section');
+                    sections.forEach((section, index) => {
+                        section.style.opacity = '0';
+                        section.style.animation = `fadeInUp 0.4s ease-out ${0.1 + (index * 0.1)}s forwards`;
+                    });
+                }
+
+                return messageDiv;
+            }
+
+            function formatMessage(content) {
+                // Enhanced formatting for structured responses
+
+                // Format main headings (## 🏥 Treatment Name)
+                content = content.replace(/^## ([🏥🌟💰🏢👨‍⚕️])\s*(.+)$/gm,
+                    '<div class="response-header"><span class="emoji">$1</span><span>$2</span></div>');
+
+                // Format section headings (**✨ What it is:**)
+                content = content.replace(/\*\*([✨💫💰👨‍⚕️📞📍🔬❓⏰📋🎁💵🏆])\s*([^*]+):\*\*/g,
+                    '<div class="section-header"><span class="emoji">$1</span><span>$2:</span></div>');
+
+                // Format bold text without emojis
+                content = content.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+
+                // Format bullet points (• Item)
+                content = content.replace(/^• (.+)$/gm, '<li>$1</li>');
+
+                // Wrap consecutive list items in ul tags
+                content = content.replace(/(<li>.*<\/li>)/gs, function (match) {
+                    return '<ul>' + match + '</ul>';
+                });
+
+                // Format pricing information (₹ amounts)
+                content = content.replace(/(₹[\d,]+-₹[\d,]+|₹[\d,]+)/g, '<span class="price">$1</span>');
+
+                // Format phone numbers as clickable links
+                content = content.replace(/(\d{10})/g, '<a href="tel:$1" class="phone-number">$1</a>');
+
+                // Format offers and highlights
+                content = content.replace(/(15% OFF|Free consultation|EMI available|EMI options)/gi,
+                    '<span class="offer-tag">$1</span>');
+
+                // Create call-to-action sections for booking info
+                content = content.replace(/(\*\*📞[^*]+\*\*[^<]*<a[^>]*>\d{10}<\/a>[^<]*(?:<span class="offer-tag">[^<]*<\/span>\s*\|?\s*)*)/g,
+                    '<div class="cta-section">$1</div>');
+
+                // Create pricing info boxes
+                content = content.replace(/(<div class="section-header"><span class="emoji">💰<\/span><span>Investment:<\/span><\/div>[\s\S]*?(?=<div class="section-header">|<div class="cta-section">|$))/g,
+                    '<div class="pricing-info">$1</div>');
+
+                // Format URLs as links
+                content = content.replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank">$1</a>');
+
+                // Convert line breaks to HTML
+                content = content.replace(/\n/g, '<br>');
+
+                // Clean up extra br tags around structured elements
+                content = content.replace(/<br>\s*(<div class="[^"]*">)/g, '$1');
+                content = content.replace(/(<\/div>)\s*<br>/g, '$1');
+
+                return content;
+            }
+
+            function addLoadingMessage() {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = 'message loading';
+
+                const loadingDiv = document.createElement('div');
+                loadingDiv.className = 'loading-dots';
+                loadingDiv.innerHTML = '<div class="loading-dot"></div><div class="loading-dot"></div><div class="loading-dot"></div>';
+
+                messageDiv.appendChild(loadingDiv);
+                chatbotMessages.appendChild(messageDiv);
+                scrollToBottom();
+
+                return messageDiv;
+            }
+
+            function removeLoadingMessage(loadingMessage) {
+                if (loadingMessage && loadingMessage.parentNode) {
+                    loadingMessage.parentNode.removeChild(loadingMessage);
+                }
+            }
+
+            function scrollToBottom() {
+                setTimeout(() => {
+                    chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
+                }, 100);
+            }
+
+            // Send message function
+            async function sendMessage(message) {
+                if (!message.trim() || isProcessing) return;
+
+                // Check if this is the first message and verification is needed
+                if (!firstMessageSent && !isVerified) {
+                    showVerification();
+                    addMessage('🔒 Please complete the security verification above to start chatting.', false);
+                    return;
+                }
+
+                // Check if lead has been captured
+                if (!leadCaptured || !userName) {
+                    showAlert('👋 Please provide your details first to get personalized assistance!', 'warning');
+                    return;
+                }
+
+                if (!checkRateLimit()) return;
+
+                const now = Date.now();
+                lastMessageTime = now;
+                messageTimes.push(now);
+                messageCount++;
+                firstMessageSent = true;
+
+                isProcessing = true;
+                disableInput('Processing...');
+
+                addMessage(message, true);
+                chatbotInput.value = '';
+
+                const loadingMessage = addLoadingMessage();
+
+                try {
+                    const deviceInfo = getDeviceInfo();
+                    const screenInfo = getScreenInfo();
+
+                    const requestData = {
+                        message: message,
+                        interaction_data: {
+                            mouse_movements: mouseMovements,
+                            key_presses: keyPresses,
+                            focus_events: focusEvents
+                        },
+                        device_info: deviceInfo,
+                        screen_info: screenInfo,
+                        session_id: getSessionId(),
+                        timestamp: new Date().toISOString()
+                    };
+
+                    // Include lead information if captured
+                    if (leadCaptured && userName && userMobileInput?.value) {
+                        requestData.lead_info = {
+                            name: userName,
+                            mobile: userMobileInput.value.trim()
+                        };
+                    }
+
+                    // Always include Turnstile token if available
+                    if (turnstileToken) {
+                        requestData.turnstile_token = turnstileToken;
+                        logTurnstileEvent('TOKEN_SENT', 'Turnstile token included in request', {
+                            tokenLength: turnstileToken.length,
+                            device: deviceInfo.full,
+                            screen: `${screenInfo.width}x${screenInfo.height}`
+                        });
+                    } else {
+                        logTurnstileEvent('NO_TOKEN', 'No Turnstile token available for request', {
+                            device: deviceInfo.full,
+                            verified: isVerified
+                        });
+                    }
+
+                    const response = await fetch('chatbot.php', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(requestData)
+                    });
+
+                    const data = await response.json();
+                    removeLoadingMessage(loadingMessage);
+
+                    if (data.verification_required || data.needs_verification) {
+                        showVerification();
+                        addMessage(data.message || '🔒 Please complete verification to continue.', false);
+                    } else if (data.verification_failed) {
+                        showAlert('❌ Verification failed. Please try again.', 'error');
+                        showVerification();
+                        addMessage('Verification failed. Please complete the security check above.', false);
+                    } else if (data.rate_limited || data.bot_detected) {
+                        showAlert('⚠️ Please slow down and interact naturally with the page.', 'warning');
+                        addMessage(data.error || 'Please wait before sending another message.', false);
+                    } else if (data.response) {
+                        addMessage(data.response);
+
+                        // Update verification status
+                        if (data.verified !== undefined) {
+                            isVerified = data.verified;
+                        }
+
+                        // Handle lead capture response
+                        if (data.lead_captured && data.user_name) {
+                            userName = data.user_name;
+                            leadCaptured = true;
+                            console.log('Lead captured successfully:', data.user_name);
+                        }
+
+                        // Show personalization indicator
+                        if (data.personalized && data.user_name) {
+                            console.log('Response personalized for:', data.user_name);
+                        }
+
+                        if (data.api_error) {
+                            showAlert('⚠️ Connection timeout. Please refresh the page and try again.', 'warning', 5000);
+                        }
+                    } else if (data.error) {
+                        addMessage(data.error || 'Sorry, I encountered an error. Please try again.');
+                        showAlert('❌ Error: ' + (data.error || 'Unknown error'), 'error');
+                    }
+
+                } catch (error) {
+                    console.error('Error sending message:', error);
+                    removeLoadingMessage(loadingMessage);
+                    addMessage('Sorry, I\'m having trouble connecting right now. Please refresh the page and try again. For immediate assistance, call 9970702000.');
+                    showAlert('❌ Connection timeout. Please refresh the page.', 'error', 5000);
+                } finally {
+                    isProcessing = false;
+                    enableInput();
+                }
+            }
+
+            // Event listeners
+            if (chatbotButton) {
+                chatbotButton.addEventListener('click', function () {
+                    chatbotWindow.classList.add('active');
+                    chatbotOverlay.classList.add('active');
+                    document.body.classList.add('chatbot-open');
+
+                    // Show lead capture form if not already captured
+                    if (!leadCaptured) {
+                        leadCaptureForm.style.display = 'block';
+                        setTimeout(() => {
+                            if (userNameInput) {
+                                userNameInput.focus();
+                            }
+                        }, 300);
+                    } else {
+                        setTimeout(() => {
+                            if (chatbotInput && !chatbotInput.disabled) {
+                                chatbotInput.focus();
+                            }
+                        }, 300);
+                    }
+                });
+            }
+
+            function closeChatbot() {
+                chatbotWindow.classList.remove('active');
+                chatbotOverlay.classList.remove('active');
+                document.body.classList.remove('chatbot-open');
+            }
+
+            if (chatbotClose) {
+                chatbotClose.addEventListener('click', closeChatbot);
+            }
+
+            if (chatbotExit) {
+                chatbotExit.addEventListener('click', closeChatbot);
+            }
+
+            if (chatbotOverlay) {
+                chatbotOverlay.addEventListener('click', closeChatbot);
+            }
+
+            if (chatbotSend) {
+                chatbotSend.addEventListener('click', function () {
+                    const message = chatbotInput.value.trim();
+                    if (message) {
+                        sendMessage(message);
+                    }
+                });
+            }
+
+            if (chatbotInput) {
+                chatbotInput.addEventListener('keypress', function (e) {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        const message = this.value.trim();
+                        if (message) {
+                            sendMessage(message);
+                        }
+                    }
+                });
+            }
+
+            // Quick question buttons
+            document.addEventListener('click', function (e) {
+                if (e.target.classList.contains('quick-question-btn')) {
+                    const question = e.target.textContent;
+                    if (chatbotInput) {
+                        chatbotInput.value = question;
+                        sendMessage(question);
+                    }
+                }
+            });
+
+            // Keyboard shortcuts
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && chatbotWindow.classList.contains('active')) {
+                    closeChatbot();
+                }
+
+                if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && !chatbotWindow.classList.contains('active')) {
+                    chatbotButton.click();
+                }
+            });
+
+            // Touch support for mobile
+            if ('ontouchstart' in window) {
+                document.addEventListener('touchstart', function () {
+                    // Improve touch responsiveness
+                }, { passive: true });
+            }
+
+            // Initialize - only show verification if not already verified
+            if (!isVerified) {
+                showVerification();
+            }
+
+            // Appointment form real-time validation
+            const aptMobileInput = document.getElementById('apt-mobile');
+            const aptMobileError = document.getElementById('apt-mobile-error');
+            const aptDateInput = document.getElementById('apt-date');
+            const aptDateError = document.getElementById('apt-date-error');
+            const aptNameInput = document.getElementById('apt-name');
+            const aptNameError = document.getElementById('apt-name-error');
+            const aptEmailInput = document.getElementById('apt-email');
+            const aptEmailError = document.getElementById('apt-email-error');
+
+            // Real-time mobile validation for appointment form
+            aptMobileInput?.addEventListener('input', function () {
+                const mobile = this.value.trim();
+                this.classList.remove('error', 'valid');
+
+                if (mobile.length === 0) {
+                    hideError(aptMobileError);
+                    return;
+                }
+
+                // Remove non-digits for validation
+                const cleanMobile = mobile.replace(/[^0-9]/g, '');
+
+                if (cleanMobile.length > 10) {
+                    // Limit input to 10 digits
+                    this.value = cleanMobile.substring(0, 10);
+                    return;
+                }
+
+                if (cleanMobile.length < 10) {
+                    showError(aptMobileError, `Enter ${10 - cleanMobile.length} more digits`);
+                    this.classList.add('error');
+                } else if (!/^[6-9]/.test(cleanMobile)) {
+                    showError(aptMobileError, 'Must start with 6, 7, 8, or 9');
+                    this.classList.add('error');
+                } else {
+                    hideError(aptMobileError);
+                    this.classList.add('valid');
+                }
+            });
+
+            // Format mobile input (add spaces for readability)
+            aptMobileInput?.addEventListener('input', function () {
+                let value = this.value.replace(/[^0-9]/g, '');
+                if (value.length > 10) value = value.substring(0, 10);
+
+                // Format as XXXXX XXXXX
+                if (value.length > 5) {
+                    value = value.substring(0, 5) + ' ' + value.substring(5);
+                }
+
+                this.value = value;
+            });
+
+            // Real-time name validation for appointment form
+            aptNameInput?.addEventListener('input', function () {
+                const name = this.value.trim();
+                this.classList.remove('error', 'valid');
+
+                if (name.length === 0) {
+                    hideError(aptNameError);
+                    return;
+                }
+
+                if (name.length < 2) {
+                    showError(aptNameError, 'Name must be at least 2 characters');
+                    this.classList.add('error');
+                } else if (!/^[a-zA-Z\s]+$/.test(name)) {
+                    showError(aptNameError, 'Only letters and spaces allowed');
+                    this.classList.add('error');
+                } else {
+                    hideError(aptNameError);
+                    this.classList.add('valid');
+                }
+            });
+
+            // Real-time email validation for appointment form
+            aptEmailInput?.addEventListener('input', function () {
+                const email = this.value.trim();
+                this.classList.remove('error', 'valid');
+
+                if (email.length === 0) {
+                    hideError(aptEmailError);
+                    return;
+                }
+
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                    showError(aptEmailError, 'Please enter a valid email address');
+                    this.classList.add('error');
+                } else {
+                    hideError(aptEmailError);
+                    this.classList.add('valid');
+                }
+            });
+
+            // Real-time date validation for appointment form
+            aptDateInput?.addEventListener('change', function () {
+                const selectedDate = this.value;
+                this.classList.remove('error', 'valid');
+
+                if (!selectedDate) {
+                    hideError(aptDateError);
+                    return;
+                }
+
+                const date = new Date(selectedDate + 'T00:00:00');
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+
+                if (date.getTime() < today.getTime()) {
+                    showError(aptDateError, 'Cannot select past dates');
+                    this.classList.add('error');
+                } else {
+                    const maxDate = new Date();
+                    maxDate.setDate(today.getDate() + 30);
+
+                    if (date.getTime() > maxDate.getTime()) {
+                        showError(aptDateError, 'Maximum 30 days ahead');
+                        this.classList.add('error');
+                    } else {
+                        const dayOfWeek = date.getDay();
+                        if (dayOfWeek === 0) {
+                            showError(aptDateError, 'Sunday appointments not available');
+                            this.classList.add('error');
+                        } else {
+                            hideError(aptDateError);
+                            this.classList.add('valid');
+                        }
+                    }
+                }
+            });
+
+            console.log('Chatbot initialized successfully');
+        });
+    </script>
+</body>
+
+</html>

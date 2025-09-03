@@ -1,0 +1,99 @@
+[
+    {
+        "timestamp": "2025-09-02 22:35:11",
+        "session_id": "chatbot_68b6d191d81767.87833087",
+        "user_message": "Data storage test - please save this conversation",
+        "bot_response": "Hi Final Test User! Okay, I've saved this conversation as requested. Is there anything else I can assist you with regarding Reborn Skin & Hair Clinics? Perhaps you'd like information on a specific treatment, doctor availability, or clinic location? I can also check pricing and the number of sessions typically required for treatments like acne treatment, mole removal, or hair treatments. Just let me know what you need!\n\nPlease contact us at 9970702000 for bookings.\n",
+        "lead_info": {
+            "name": "Final Test User",
+            "mobile": "1111111111",
+            "email": "final@test.com"
+        },
+        "ip_address": "::1",
+        "user_agent": "Mozilla\/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit\/537.36 (KHTML, like Gecko) Chrome\/139.0.0.0 Safari\/537.36"
+    },
+    {
+        "timestamp": "2025-09-02 22:35:22",
+        "session_id": "chatbot_68b6d191d81767.87833087",
+        "user_message": "Please tell me the current date and time, and list 3 acne treatments with prices from your knowledge base",
+        "bot_response": "Good evening! Today is Tuesday, September 2, 2025, and the time is 10:35 PM IST.\n\nRegarding acne treatments, while I don't have specific pricing available in my current knowledge base, Reborn Skin & Hair Clinics offers a variety of options. These typically include topical treatments, chemical peels, and laser therapy. The best approach depends on the severity and type of acne.\n\nFor personalized recommendations and pricing details, please contact us at 9970702000. We can schedule a consultation with one of our doctors to assess your skin and discuss the most suitable treatment plan for you.\n",
+        "lead_info": null,
+        "ip_address": "::1",
+        "user_agent": "Mozilla\/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit\/537.36 (KHTML, like Gecko) Chrome\/139.0.0.0 Safari\/537.36"
+    },
+    {
+        "timestamp": "2025-09-02 22:35:36",
+        "session_id": "chatbot_68b6d191d81767.87833087",
+        "user_message": "Complete system test - tell me about hair transplant costs",
+        "bot_response": "Hi Complete Test User! Good evening. Today is Tuesday, September 2, 2025, at 10:35 PM IST.\n\nRegarding hair transplant costs, these vary significantly based on the extent of hair loss, the technique used (e.g., FUT or FUE), and the number of grafts required. As this is a complex treatment, it's best to schedule a consultation with one of our doctors to assess your specific needs and provide an accurate cost estimate.\n\nWe offer various hair treatments at Reborn Skin & Hair Clinics. Please contact us at 9970702000 to book a consultation at our Pune, Mumbai, Hyderabad, or Jaipur location. We can then discuss your options and provide detailed pricing information.\n",
+        "lead_info": {
+            "name": "Complete Test User",
+            "mobile": "2222222222"
+        },
+        "ip_address": "::1",
+        "user_agent": "Mozilla\/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit\/537.36 (KHTML, like Gecko) Chrome\/139.0.0.0 Safari\/537.36"
+    },
+    {
+        "timestamp": "2025-09-02 22:35:38",
+        "session_id": "chatbot_68b6d191d81767.87833087",
+        "user_message": "List all doctors",
+        "bot_response": "Okay, here's a list of the doctors at Reborn Skin & Hair Clinics:\n\n*   Dr. Shrikant Kogekar (MBBS, DVD) - General\n*   Dr. Anviti Gupta (MBBS, MD, DNB) - General\n*   Dr. Sonu Radadiya (MBBS, DDV, Diploma in Aesthetic Medicine) - General\n*   Dr. Archana Rede (MBBS, MD) - General\n*   Dr. Ashmeet Kaur (MDS(Maxillofacial surgeon)) - General\n*   Dr. Rahul Sharma (MDS) - General\n*   Dr. Srujana Vanamala (MBBS) - General\n*   Dr. Kakollu Sravani (MBBS, MD) - General\n\nFor more information or to schedule an appointment, please call us at 9970702000.\n",
+        "lead_info": null,
+        "ip_address": "::1",
+        "user_agent": "Mozilla\/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit\/537.36 (KHTML, like Gecko) Chrome\/139.0.0.0 Safari\/537.36"
+    },
+    {
+        "timestamp": "2025-09-02 22:39:02",
+        "session_id": "port80-test-1756832941504",
+        "user_message": "Port 80 test message",
+        "bot_response": "Okay, I understand. I've received your test message. Is there anything I can help you with regarding Reborn Skin & Hair Clinics? Perhaps you'd like information about our treatments, doctor availability, or clinic locations? We offer a range of services including acne treatment, acne scar treatment, mole removal, and various hair treatments at our Pune, Mumbai, Hyderabad, and Jaipur locations. Please let me know how I can assist you further.\n\nYou can reach us at 9970702000 for appointments or inquiries.\n",
+        "lead_info": null,
+        "ip_address": "::1",
+        "user_agent": "Mozilla\/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit\/537.36 (KHTML, like Gecko) Chrome\/139.0.0.0 Safari\/537.36"
+    },
+    {
+        "timestamp": "2025-09-02 22:39:12",
+        "session_id": "port80-test-1756832950781",
+        "user_message": "Port 80 test message",
+        "bot_response": "Okay, I understand this is a test message. I'm ready to assist with inquiries about Reborn Skin & Hair Clinics' treatments, doctors, locations, and contact information. Please let me know what information you need. I can provide details on acne treatments, scar treatments, mole removals, hair treatments, and more. I can also tell you which doctors specialize in each treatment and where our clinics are located (Pune, Mumbai, Hyderabad, and Jaipur).\n\nPlease call us at 9970702000 with further questions.\n",
+        "lead_info": null,
+        "ip_address": "::1",
+        "user_agent": "Mozilla\/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit\/537.36 (KHTML, like Gecko) Chrome\/139.0.0.0 Safari\/537.36"
+    },
+    {
+        "timestamp": "2025-09-02 22:39:14",
+        "session_id": "port80-test-1756832952712",
+        "user_message": "Port 80 test message",
+        "bot_response": "Thank you for contacting Reborn Skin & Hair Clinics. How can I assist you today? Please let me know which treatment you are interested in, and which location is most convenient for you (Pune, Mumbai, Hyderabad, or Jaipur). This will help me provide you with the most relevant information regarding pricing and available doctors.\n\nFor example, we offer a variety of treatments, including acne treatment, acne scar treatment, mole removal, and various hair treatments. Once I know your specific needs, I can check doctor availability and provide more detailed information.\n\nPlease contact us at 9970702000 if you'd prefer to speak directly with a representative.\n",
+        "lead_info": null,
+        "ip_address": "::1",
+        "user_agent": "Mozilla\/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit\/537.36 (KHTML, like Gecko) Chrome\/139.0.0.0 Safari\/537.36"
+    },
+    {
+        "timestamp": "2025-09-02 22:39:56",
+        "session_id": "chatbot_68b724e2a34352.94537240",
+        "user_message": "Test message",
+        "bot_response": "Hello! Thank you for contacting Reborn Skin & Hair Clinics.\n\nWe offer a wide range of treatments, including acne treatment, acne scar treatment, molluscum contagiosum treatment, mole removal, sebaceous cyst removal, and various hair treatments. For specific pricing and the number of sessions required, it's best to schedule a consultation. This allows our doctors to assess your individual needs and recommend the most suitable treatment plan.\n\nWe have clinics located in Pune, Mumbai, Hyderabad, and Jaipur. Please let us know which location is most convenient for you, or what treatment you're interested in, and we can help you book an appointment with one of our specialists.\n\nContact us at 9970702000 for further assistance.\n",
+        "lead_info": null,
+        "ip_address": "::1",
+        "user_agent": "Mozilla\/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit\/537.36 (KHTML, like Gecko) Chrome\/139.0.0.0 Safari\/537.36"
+    },
+    {
+        "timestamp": "2025-09-02 23:33:18",
+        "session_id": "port80-test-1756836194952",
+        "user_message": "Port 80 test message",
+        "bot_response": "Understood. I've received your test message. How can I assist you with Reborn Skin & Hair Clinics today? I can provide information on our acne, acne scar, molluscum contagiosum, mole, and sebaceous cyst removal treatments, as well as our hair treatments.\n\nPlease let me know which treatment you're interested in, and I can share details about the procedure, pricing (when available), available doctors, and locations (Pune, Mumbai, Hyderabad, Jaipur).\n\nFor any further questions or to book a consultation, please contact us at 9970702000.\n",
+        "lead_info": null,
+        "ip_address": "::1",
+        "user_agent": "Mozilla\/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit\/537.36 (KHTML, like Gecko) Chrome\/139.0.0.0 Safari\/537.36"
+    },
+    {
+        "timestamp": "2025-09-02 23:51:09",
+        "session_id": "port80-test-1756837267811",
+        "user_message": "Port 80 test message",
+        "bot_response": "Thank you for contacting Reborn Skin & Hair Clinics. While I understand you might be testing the connection, I can't process \"Port 80 test message\" as a medical inquiry.\n\nIf you have any questions about our treatments for acne, acne scars, molluscum contagiosum, mole removal, sebaceous cyst removal, or hair treatments, please let me know. I can also provide information about our locations in Pune, Mumbai, Hyderabad, and Jaipur.\n\nPlease provide more details about what you'd like to know, and I'll be happy to assist you.\n\nContact us at 9970702000 for further assistance.\n",
+        "lead_info": null,
+        "ip_address": "::1",
+        "user_agent": "Mozilla\/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit\/537.36 (KHTML, like Gecko) Chrome\/139.0.0.0 Safari\/537.36"
+    }
+]

@@ -1,0 +1,18 @@
+{
+    "require": {
+        "google/auth": "1.46.0",
+        "google/cloud-ai-platform": "0.1.0",
+        "google/cloud-core": "1.62.1",
+        "google/protobuf": "3.25.6",
+        "phpmailer/phpmailer": "^6.10"
+    },
+    "config": {
+        "platform": {
+            "php": "8.4.5"
+        },
+        "preferred-install": "dist",
+        "sort-packages": true
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}

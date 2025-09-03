@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔧 Quick Fix Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #2c3e50;
+            color: white;
+            padding: 20px;
+        }
+
+        .test-result {
+            background: #34495e;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border-left: 4px solid #3498db;
+        }
+
+        .success {
+            border-left-color: #27ae60;
+        }
+
+        .error {
+            border-left-color: #e74c3c;
+        }
+
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+
+        button:hover {
+            background: #2980b9;
+        }
+
+        pre {
+            background: #1a252f;
+            padding: 10px;
+            border-radius: 5px;
+            overflow-x: auto;
+            font-size: 12px;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>🔧 Quick Fix Verification</h1>
+
+    <button onclick="testChat()">Test Chat API</button>
+    <button onclick="testDataLoading()">Test Data Loading</button>
+
+    <div id="results"></div>
+
+    <script>
+        async function testChat() {
+            const resultsDiv = document.getElementById('results');
+
+            try {
+                const response = await fetch('/api/v2/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        message: 'Hello, I need information about acne treatment',
+                        lead_info: { name: 'Test User', mobile: '9876543210' }
+                    })
+                });
+
+                const text = await response.text();
+                console.log('Raw response:', text);
+
+                let data;
+                try {
+                    data = JSON.parse(text);
+                } catch (parseError) {
+                    throw new Error(`JSON Parse Error: ${parseError.message}. Raw response: ${text.substring(0, 200)}...`);
+                }
+
+                const resultDiv = document.createElement('div');
+                resultDiv.className = `test-result ${response.ok ? 'success' : 'error'}`;
+                resultDiv.innerHTML = `
+                    <h3>Chat API Test - ${response.ok ? 'SUCCESS' : 'FAILED'}</h3>
+                    <p><strong>Status:</strong> ${response.status}</p>
+                    <p><strong>Response:</strong> ${data.response || data.message || 'No response'}</p>
+                    <pre>${JSON.stringify(data, null, 2)}</pre>
+                `;
+                resultsDiv.appendChild(resultDiv);
+
+            } catch (error) {
+                const resultDiv = document.createElement('div');
+                resultDiv.className = 'test-result error';
+                resultDiv.innerHTML = `
+                    <h3>Chat API Test - ERROR</h3>
+                    <p><strong>Error:</strong> ${error.message}</p>
+                `;
+                resultsDiv.appendChild(resultDiv);
+            }
+        }
+
+        async function testDataLoading() {
+            const resultsDiv = document.getElementById('results');
+
+            try {
+                const response = await fetch('/api/v2/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: 'Show me all doctors' })
+                });
+
+                const text = await response.text();
+                let data;
+                try {
+                    data = JSON.parse(text);
+                } catch (parseError) {
+                    throw new Error(`JSON Parse Error: ${parseError.message}`);
+                }
+
+                const hasDataIntegration = data.response && (
+                    data.response.includes('Dr. Shrikant') ||
+                    data.response.includes('Dr. Anviti') ||
+                    data.response.includes('Dermatologist')
+                );
+
+                const resultDiv = document.createElement('div');
+                resultDiv.className = `test-result ${hasDataIntegration ? 'success' : 'error'}`;
+                resultDiv.innerHTML = `
+                    <h3>Data Integration Test - ${hasDataIntegration ? 'SUCCESS' : 'PARTIAL'}</h3>
+                    <p><strong>Data Integration:</strong> ${hasDataIntegration ? 'Working' : 'Not detected'}</p>
+                    <p><strong>Response:</strong> ${data.response || 'No response'}</p>
+                `;
+                resultsDiv.appendChild(resultDiv);
+
+            } catch (error) {
+                const resultDiv = document.createElement('div');
+                resultDiv.className = 'test-result error';
+                resultDiv.innerHTML = `
+                    <h3>Data Integration Test - ERROR</h3>
+                    <p><strong>Error:</strong> ${error.message}</p>
+                `;
+                resultsDiv.appendChild(resultDiv);
+            }
+        }
+    </script>
+</body>
+
+</html>

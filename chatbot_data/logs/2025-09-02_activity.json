@@ -1,0 +1,145 @@
+[
+    {
+        "timestamp": "2025-09-02 17:05:10",
+        "session_id": "chatbot_68b6d191d81767.87833087",
+        "activity": "lead_captured",
+        "data": {
+            "name": "Final Test User",
+            "mobile": "1111111111",
+            "email": "final@test.com"
+        },
+        "ip_address": "::1",
+        "user_agent": "Mozilla\/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit\/537.36 (KHTML, like Gecko) Chrome\/139.0.0.0 Safari\/537.36"
+    },
+    {
+        "timestamp": "2025-09-02 22:35:11",
+        "session_id": "chatbot_68b6d191d81767.87833087",
+        "activity": "message_processed",
+        "data": {
+            "message_length": 49,
+            "response_length": 469,
+            "has_lead_info": true
+        },
+        "ip_address": "::1",
+        "user_agent": "Mozilla\/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit\/537.36 (KHTML, like Gecko) Chrome\/139.0.0.0 Safari\/537.36"
+    },
+    {
+        "timestamp": "2025-09-02 22:35:22",
+        "session_id": "chatbot_68b6d191d81767.87833087",
+        "activity": "message_processed",
+        "data": {
+            "message_length": 105,
+            "response_length": 597,
+            "has_lead_info": false
+        },
+        "ip_address": "::1",
+        "user_agent": "Mozilla\/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit\/537.36 (KHTML, like Gecko) Chrome\/139.0.0.0 Safari\/537.36"
+    },
+    {
+        "timestamp": "2025-09-02 17:05:35",
+        "session_id": "chatbot_68b6d191d81767.87833087",
+        "activity": "lead_captured",
+        "data": {
+            "name": "Complete Test User",
+            "mobile": "2222222222"
+        },
+        "ip_address": "::1",
+        "user_agent": "Mozilla\/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit\/537.36 (KHTML, like Gecko) Chrome\/139.0.0.0 Safari\/537.36"
+    },
+    {
+        "timestamp": "2025-09-02 22:35:36",
+        "session_id": "chatbot_68b6d191d81767.87833087",
+        "activity": "message_processed",
+        "data": {
+            "message_length": 58,
+            "response_length": 667,
+            "has_lead_info": true
+        },
+        "ip_address": "::1",
+        "user_agent": "Mozilla\/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit\/537.36 (KHTML, like Gecko) Chrome\/139.0.0.0 Safari\/537.36"
+    },
+    {
+        "timestamp": "2025-09-02 22:35:38",
+        "session_id": "chatbot_68b6d191d81767.87833087",
+        "activity": "message_processed",
+        "data": {
+            "message_length": 16,
+            "response_length": 545,
+            "has_lead_info": false
+        },
+        "ip_address": "::1",
+        "user_agent": "Mozilla\/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit\/537.36 (KHTML, like Gecko) Chrome\/139.0.0.0 Safari\/537.36"
+    },
+    {
+        "timestamp": "2025-09-02 22:39:02",
+        "session_id": "port80-test-1756832941504",
+        "activity": "message_processed",
+        "data": {
+            "message_length": 20,
+            "response_length": 508,
+            "has_lead_info": false
+        },
+        "ip_address": "::1",
+        "user_agent": "Mozilla\/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit\/537.36 (KHTML, like Gecko) Chrome\/139.0.0.0 Safari\/537.36"
+    },
+    {
+        "timestamp": "2025-09-02 22:39:12",
+        "session_id": "port80-test-1756832950781",
+        "activity": "message_processed",
+        "data": {
+            "message_length": 20,
+            "response_length": 506,
+            "has_lead_info": false
+        },
+        "ip_address": "::1",
+        "user_agent": "Mozilla\/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit\/537.36 (KHTML, like Gecko) Chrome\/139.0.0.0 Safari\/537.36"
+    },
+    {
+        "timestamp": "2025-09-02 22:39:14",
+        "session_id": "port80-test-1756832952712",
+        "activity": "message_processed",
+        "data": {
+            "message_length": 20,
+            "response_length": 661,
+            "has_lead_info": false
+        },
+        "ip_address": "::1",
+        "user_agent": "Mozilla\/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit\/537.36 (KHTML, like Gecko) Chrome\/139.0.0.0 Safari\/537.36"
+    },
+    {
+        "timestamp": "2025-09-02 22:39:56",
+        "session_id": "chatbot_68b724e2a34352.94537240",
+        "activity": "message_processed",
+        "data": {
+            "message_length": 12,
+            "response_length": 731,
+            "has_lead_info": false
+        },
+        "ip_address": "::1",
+        "user_agent": "Mozilla\/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit\/537.36 (KHTML, like Gecko) Chrome\/139.0.0.0 Safari\/537.36"
+    },
+    {
+        "timestamp": "2025-09-02 23:33:18",
+        "session_id": "port80-test-1756836194952",
+        "activity": "message_processed",
+        "data": {
+            "message_length": 20,
+            "response_length": 539,
+            "has_lead_info": false
+        },
+        "ip_address": "::1",
+        "user_agent": "Mozilla\/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit\/537.36 (KHTML, like Gecko) Chrome\/139.0.0.0 Safari\/537.36"
+    },
+    {
+        "timestamp": "2025-09-02 23:51:09",
+        "session_id": "port80-test-1756837267811",
+        "activity": "message_processed",
+        "data": {
+            "message_length": 20,
+            "response_length": 575,
+            "has_lead_info": false
+        },
+        "ip_address": "::1",
+        "user_agent": "Mozilla\/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit\/537.36 (KHTML, like Gecko) Chrome\/139.0.0.0 Safari\/537.36"
+    }
+]

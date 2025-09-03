@@ -1,0 +1,59 @@
+{
+    "name": "reborn-chatbot-widget",
+    "version": "1.0.0",
+    "description": "Embeddable chatbot widget for Reborn Skin & Hair Clinics",
+    "main": "embeddable-chatbot.js",
+    "scripts": {
+        "build": "node build-widget.js",
+        "dev": "node -e \"console.log('Development server not needed - open test-embeddable.html in browser')\"",
+        "test": "node test-widget.js",
+        "lint": "eslint embeddable-chatbot.js",
+        "minify": "terser embeddable-chatbot.js -o bot.min.js --compress --mangle",
+        "serve": "python -m http.server 8000 || python3 -m http.server 8000",
+        "deploy": "npm run build && npm run test && echo 'Ready for deployment'"
+    },
+    "keywords": [
+        "chatbot",
+        "widget",
+        "embeddable",
+        "medical",
+        "clinic",
+        "appointment",
+        "lead-capture"
+    ],
+    "author": "ILoveChatbot.com",
+    "license": "MIT",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/ilovechatbot/reborn-widget.git"
+    },
+    "bugs": {
+        "url": "https://github.com/ilovechatbot/reborn-widget/issues"
+    },
+    "homepage": "https://ilovechatbot.com",
+    "devDependencies": {
+        "eslint": "^8.0.0",
+        "terser": "^5.0.0",
+        "jest": "^29.0.0"
+    },
+    "files": [
+        "embeddable-chatbot.js",
+        "bot.js",
+        "bot.min.js",
+        "widget-config.php",
+        "WIDGET_DEPLOYMENT_GUIDE.md",
+        "examples/",
+        "docs/"
+    ],
+    "engines": {
+        "node": ">=14.0.0"
+    },
+    "browserslist": [
+        "Chrome >= 60",
+        "Firefox >= 55",
+        "Safari >= 12",
+        "Edge >= 79",
+        "iOS >= 12",
+        "Android >= 60"
+    ]
+}

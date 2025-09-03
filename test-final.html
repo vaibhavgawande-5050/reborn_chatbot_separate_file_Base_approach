@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Final Widget Test - Matches backup.index.html</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            margin: 0;
+            padding: 40px;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .page-content {
+            text-align: center;
+            max-width: 800px;
+        }
+
+        .page-content h1 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #e74c3c, #3498db);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .page-content p {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            opacity: 0.9;
+        }
+
+        .test-info {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+            backdrop-filter: blur(10px);
+        }
+
+        .test-info h3 {
+            margin-top: 0;
+            color: #74b9ff;
+        }
+
+        .test-steps {
+            text-align: left;
+            margin: 20px 0;
+        }
+
+        .test-steps li {
+            margin: 10px 0;
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 6px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page-content">
+        <h1>🏥 Reborn Skin & Hair Clinics</h1>
+        <p>AI Medical Assistant - Final Test</p>
+
+        <div class="test-info">
+            <h3>🧪 Test Instructions</h3>
+            <ol class="test-steps">
+                <li>Click the AI chatbot button (bottom right)</li>
+                <li>Complete the Turnstile verification</li>
+                <li>Fill in your name and mobile number</li>
+                <li>Start chatting with the AI assistant</li>
+                <li>Test appointment booking functionality</li>
+            </ol>
+        </div>
+
+        <div class="test-info">
+            <h3>✨ Expected Features</h3>
+            <ul class="test-steps">
+                <li>🤖 AI chatbot button with proper icons</li>
+                <li>🔒 Turnstile security verification</li>
+                <li>📝 Lead capture form</li>
+                <li>💬 Interactive chat interface</li>
+                <li>📅 Appointment booking system</li>
+                <li>📱 Mobile responsive design</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Load Widget Resources -->
+    <link rel="stylesheet" href="assets/v2/core.css">
+    <link rel="stylesheet" href="assets/v2/widget.css">
+
+    <!-- Widget Container -->
+    <div id="widget-container"></div>
+
+    <script>
+        // Load widget after page loads
+        document.addEventListener('DOMContentLoaded', function () {
+            console.log('🚀 Loading final widget test...');
+
+            // Load templates first
+            fetch('assets/v2/templates.html')
+                .then(response => response.text())
+                .then(html => {
+                    document.getElementById('widget-container').innerHTML = html;
+                    console.log('✅ Templates loaded');
+
+                    // Load core JavaScript
+                    const coreScript = document.createElement('script');
+                    coreScript.src = 'assets/v2/core.js';
+                    coreScript.onload = () => {
+                        console.log('✅ Core JS loaded');
+
+                        // Load widget JavaScript
+                        const widgetScript = document.createElement('script');
+                        widgetScript.src = 'assets/v2/widget.js';
+                        widgetScript.onload = () => {
+                            console.log('✅ Widget JS loaded');
+                            console.log('🎉 Widget fully initialized!');
+
+                            // Test widget availability
+                            setTimeout(() => {
+                                if (window.RebornChatbot) {
+                                    console.log('✅ Widget API available:', window.RebornChatbot.getStatus());
+                                } else {
+                                    console.error('❌ Widget API not available');
+                                }
+                            }, 1000);
+                        };
+                        widgetScript.onerror = () => console.error('❌ Widget JS failed to load');
+                        document.head.appendChild(widgetScript);
+                    };
+                    coreScript.onerror = () => console.error('❌ Core JS failed to load');
+                    document.head.appendChild(coreScript);
+                })
+                .catch(error => {
+                    console.error('❌ Templates failed to load:', error);
+                });
+        });
+    </script>
+</body>
+
+</html>

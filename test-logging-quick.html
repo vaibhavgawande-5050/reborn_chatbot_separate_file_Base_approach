@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quick Logging Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+
+        .test-card {
+            background: white;
+            padding: 20px;
+            margin: 10px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+
+        .btn:hover {
+            background: #0056b3;
+        }
+
+        .btn.success {
+            background: #28a745;
+        }
+
+        .btn.danger {
+            background: #dc3545;
+        }
+
+        .result {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            padding: 15px;
+            border-radius: 4px;
+            margin-top: 10px;
+            font-family: monospace;
+            white-space: pre-wrap;
+        }
+
+        .success {
+            border-color: #28a745;
+            background: #d4edda;
+        }
+
+        .error {
+            border-color: #dc3545;
+            background: #f8d7da;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>🧪 Quick Logging System Test</h1>
+
+    <div class="test-card">
+        <h3>📝 Lead Capture Test</h3>
+        <button class="btn success" onclick="testLeadCapture()">Test Lead Capture</button>
+        <div id="leadResult" class="result"></div>
+    </div>
+
+    <div class="test-card">
+        <h3>📅 Appointment Test</h3>
+        <button class="btn success" onclick="testAppointment()">Test Appointment Booking</button>
+        <div id="appointmentResult" class="result"></div>
+    </div>
+
+    <div class="test-card">
+        <h3>📊 View Logs</h3>
+        <a href="admin/general_log_viewer.php" target="_blank" class="btn">Open Log Viewer</a>
+        <button class="btn" onclick="testLogAPI()">Test Log API</button>
+        <div id="logResult" class="result"></div>
+    </div>
+
+    <div class="test-card">
+        <h3>🔐 Turnstile Functions Test</h3>
+        <button class="btn" onclick="testTurnstileFunctions()">Test Turnstile Functions</button>
+        <div id="turnstileResult" class="result"></div>
+    </div>
+
+    <script>
+        async function testLeadCapture() {
+            const result = document.getElementById('leadResult');
+            result.textContent = 'Testing lead capture...';
+
+            try {
+                const response = await fetch('/api/v2/lead.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name: 'Test User',
+                        mobile: '9876543210',
+                        session_id: 'test_' + Date.now()
+                    })
+                });
+
+                const data = await response.json();
+                result.className = 'result ' + (data.success ? 'success' : 'error');
+                result.textContent = JSON.stringify(data, null, 2);
+            } catch (error) {
+                result.className = 'result error';
+                result.textContent = 'Error: ' + error.message;
+            }
+        }
+
+        async function testAppointment() {
+            const result = document.getElementById('appointmentResult');
+            result.textContent = 'Testing appointment booking...';
+
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            const dateStr = tomorrow.toISOString().split('T')[0];
+
+            try {
+                const response = await fetch('/api/v2/appointment.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        full_name: 'Test Patient',
+                        mobile: '9123456789',
+                        email: 'test@example.com',
+                        appointment_date: dateStr,
+                        session_id: 'test_' + Date.now()
+                    })
+                });
+
+                const data = await response.json();
+                result.className = 'result ' + (data.success ? 'success' : 'error');
+                result.textContent = JSON.stringify(data, null, 2);
+            } catch (error) {
+                result.className = 'result error';
+                result.textContent = 'Error: ' + error.message;
+            }
+        }
+
+        async function testLogAPI() {
+            const result = document.getElementById('logResult');
+            result.textContent = 'Testing log API...';
+
+            try {
+                const today = new Date().toISOString().split('T')[0];
+                const response = await fetch(`/admin/log_api.php?action=get_stats&date=${today}`);
+                const data = await response.json();
+
+                result.className = 'result ' + (data.success ? 'success' : 'error');
+                result.textContent = JSON.stringify(data, null, 2);
+            } catch (error) {
+                result.className = 'result error';
+                result.textContent = 'Error: ' + error.message;
+            }
+        }
+
+        function testTurnstileFunctions() {
+            const result = document.getElementById('turnstileResult');
+            result.textContent = 'Testing Turnstile functions...';
+
+            try {
+                // Test if functions exist
+                const functions = [
+                    'loadTurnstileScript',
+                    'setupTurnstileCallbacks',
+                    'logTurnstileEvent',
+                    'getDeviceInfo',
+                    'getScreenInfo'
+                ];
+
+                let testResults = 'Function availability test:\n\n';
+
+                functions.forEach(funcName => {
+                    const exists = typeof window.RebornChatbotCore?.[funcName] === 'function';
+                    testResults += `${exists ? '✅' : '❌'} ${funcName}: ${exists ? 'Available' : 'Missing'}\n`;
+                });
+
+                // Test device info function
+                if (window.RebornChatbotCore?.getDeviceInfo) {
+                    const deviceInfo = window.RebornChatbotCore.getDeviceInfo();
+                    testResults += '\nDevice Info Test:\n' + JSON.stringify(deviceInfo, null, 2);
+                }
+
+                result.className = 'result success';
+                result.textContent = testResults;
+            } catch (error) {
+                result.className = 'result error';
+                result.textContent = 'Error: ' + error.message;
+            }
+        }
+
+        // Load core.js for testing
+        const script = document.createElement('script');
+        script.src = 'assets/v2/core.js';
+        script.onload = () => {
+            console.log('✅ Core.js loaded successfully');
+        };
+        script.onerror = () => {
+            console.error('❌ Failed to load core.js');
+        };
+        document.head.appendChild(script);
+    </script>
+</body>
+
+</html>

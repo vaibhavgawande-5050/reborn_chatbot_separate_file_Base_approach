@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Widget Debug Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #f0f0f0;
+        }
+
+        .debug-panel {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .status {
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 4px;
+        }
+
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status.warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            background: #007bff;
+            color: white;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+
+        #console-output {
+            background: #000;
+            color: #0f0;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: monospace;
+            height: 200px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>🔧 Reborn Chatbot Widget Debug Test</h1>
+
+    <div class="debug-panel">
+        <h3>📊 Widget Status</h3>
+        <div id="widget-status">Checking...</div>
+    </div>
+
+    <div class="debug-panel">
+        <h3>🎮 Controls</h3>
+        <button onclick="testOpen()">Open Widget</button>
+        <button onclick="testClose()">Close Widget</button>
+        <button onclick="testToggle()">Toggle Widget</button>
+        <button onclick="checkStatus()">Check Status</button>
+        <button onclick="clearConsole()">Clear Console</button>
+    </div>
+
+    <div class="debug-panel">
+        <h3>🖥️ Console Output</h3>
+        <div id="console-output"></div>
+    </div>
+
+    <!-- Load Widget Resources -->
+    <link rel="stylesheet" href="assets/v2/core.css">
+    <link rel="stylesheet" href="assets/v2/widget.css">
+
+    <!-- Load Widget Templates -->
+    <div id="widget-container"></div>
+
+    <script>
+        // Console capture
+        const originalLog = console.log;
+        const originalError = console.error;
+        const originalWarn = console.warn;
+        const consoleOutput = document.getElementById('console-output');
+
+        function addToConsole(type, ...args) {
+            const timestamp = new Date().toLocaleTimeString();
+            const message = `[${timestamp}] ${type}: ${args.join(' ')}\n`;
+            consoleOutput.textContent += message;
+            consoleOutput.scrollTop = consoleOutput.scrollHeight;
+        }
+
+        console.log = (...args) => {
+            originalLog(...args);
+            addToConsole('LOG', ...args);
+        };
+
+        console.error = (...args) => {
+            originalError(...args);
+            addToConsole('ERROR', ...args);
+        };
+
+        console.warn = (...args) => {
+            originalWarn(...args);
+            addToConsole('WARN', ...args);
+        };
+
+        // Test functions
+        function testOpen() {
+            console.log('🚀 Testing widget open...');
+            if (window.RebornChatbot) {
+                window.RebornChatbot.open();
+            } else {
+                console.error('❌ RebornChatbot not available');
+            }
+        }
+
+        function testClose() {
+            console.log('🔒 Testing widget close...');
+            if (window.RebornChatbot) {
+                window.RebornChatbot.close();
+            } else {
+                console.error('❌ RebornChatbot not available');
+            }
+        }
+
+        function testToggle() {
+            console.log('🔄 Testing widget toggle...');
+            if (window.RebornChatbot) {
+                window.RebornChatbot.toggle();
+            } else {
+                console.error('❌ RebornChatbot not available');
+            }
+        }
+
+        function checkStatus() {
+            console.log('📊 Checking widget status...');
+            updateStatus();
+        }
+
+        function clearConsole() {
+            consoleOutput.textContent = '';
+        }
+
+        function updateStatus() {
+            const statusDiv = document.getElementById('widget-status');
+            let html = '';
+
+            // Check if core is loaded
+            if (window.RebornChatbotCore) {
+                html += '<div class="status success">✅ RebornChatbotCore: Loaded</div>';
+
+                if (window.RebornChatbotCore.isReady && window.RebornChatbotCore.isReady()) {
+                    html += '<div class="status success">✅ Widget: Ready</div>';
+                } else {
+                    html += '<div class="status warning">⚠️ Widget: Not Ready</div>';
+                }
+
+                if (window.RebornChatbotCore.getStatus) {
+                    const status = window.RebornChatbotCore.getStatus();
+                    html += `<div class="status ${status.isInitialized ? 'success' : 'error'}">
+                        ${status.isInitialized ? '✅' : '❌'} Initialized: ${status.isInitialized}
+                    </div>`;
+                    html += `<div class="status ${status.isVerified ? 'success' : 'warning'}">
+                        ${status.isVerified ? '✅' : '⚠️'} Verified: ${status.isVerified}
+                    </div>`;
+                    html += `<div class="status ${status.leadCaptured ? 'success' : 'warning'}">
+                        ${status.leadCaptured ? '✅' : '⚠️'} Lead Captured: ${status.leadCaptured}
+                    </div>`;
+                }
+            } else {
+                html += '<div class="status error">❌ RebornChatbotCore: Not Loaded</div>';
+            }
+
+            // Check if API is loaded
+            if (window.RebornChatbot) {
+                html += '<div class="status success">✅ RebornChatbot API: Available</div>';
+            } else {
+                html += '<div class="status error">❌ RebornChatbot API: Not Available</div>';
+            }
+
+            // Check DOM elements
+            const button = document.getElementById('rcb-widget-button');
+            const window_el = document.getElementById('rcb-widget-window');
+
+            html += `<div class="status ${button ? 'success' : 'error'}">
+                ${button ? '✅' : '❌'} Button Element: ${button ? 'Found' : 'Missing'}
+            </div>`;
+            html += `<div class="status ${window_el ? 'success' : 'error'}">
+                ${window_el ? '✅' : '❌'} Window Element: ${window_el ? 'Found' : 'Missing'}
+            </div>`;
+
+            statusDiv.innerHTML = html;
+        }
+
+        // Load widget
+        console.log('🚀 Starting widget debug test...');
+
+        // Load templates first
+        fetch('assets/v2/templates.html')
+            .then(response => response.text())
+            .then(html => {
+                console.log('✅ Templates loaded');
+                document.getElementById('widget-container').innerHTML = html;
+
+                // Load core JavaScript
+                const script = document.createElement('script');
+                script.src = 'assets/v2/core.js';
+                script.onload = () => {
+                    console.log('✅ Core.js loaded');
+                    setTimeout(() => {
+                        updateStatus();
+
+                        // Test basic functionality
+                        setTimeout(() => {
+                            console.log('🧪 Running basic tests...');
+
+                            if (window.RebornChatbot) {
+                                console.log('✅ RebornChatbot API available');
+                                console.log('📊 Status:', window.RebornChatbot.getStatus());
+                            } else {
+                                console.error('❌ RebornChatbot API not available');
+                            }
+                        }, 1000);
+                    }, 500);
+                };
+                script.onerror = () => {
+                    console.error('❌ Failed to load core.js');
+                    updateStatus();
+                };
+                document.head.appendChild(script);
+            })
+            .catch(error => {
+                console.error('❌ Failed to load templates:', error);
+                updateStatus();
+            });
+
+        // Update status every 5 seconds
+        setInterval(updateStatus, 5000);
+    </script>
+</body>
+
+</html>

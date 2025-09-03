@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Widget Test</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #f0f0f0;
+        }
+
+        .status {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 10px 0;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .success {
+            border-left: 4px solid #27ae60;
+        }
+
+        .error {
+            border-left: 4px solid #e74c3c;
+        }
+
+        .warning {
+            border-left: 4px solid #f39c12;
+        }
+
+        .debug {
+            background: #2c3e50;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: monospace;
+            white-space: pre-wrap;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+
+        button:hover {
+            background: #2980b9;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>🤖 Simple Widget Test</h1>
+
+    <div class="status" id="template-status">
+        <strong>Templates:</strong> <span>Loading...</span>
+    </div>
+
+    <div class="status" id="core-status">
+        <strong>Core JS:</strong> <span>Loading...</span>
+    </div>
+
+    <div class="status" id="widget-status">
+        <strong>Widget JS:</strong> <span>Loading...</span>
+    </div>
+
+    <div class="status" id="turnstile-status">
+        <strong>Turnstile:</strong> <span>Loading...</span>
+    </div>
+
+    <div class="status" id="final-status">
+        <strong>Widget Ready:</strong> <span>Checking...</span>
+    </div>
+
+    <div>
+        <button onclick="testWidget()">Test Widget</button>
+        <button onclick="openWidget()">Open Widget</button>
+        <button onclick="clearDebug()">Clear Debug</button>
+    </div>
+
+    <div class="debug" id="debug-output">
+        [INIT] Simple widget test started
+    </div>
+
+    <!-- Widget Container -->
+    <div id="widget-container"></div>
+
+    <!-- Load Widget Resources -->
+    <link rel="stylesheet" href="assets/v2/core.css">
+    <link rel="stylesheet" href="assets/v2/widget.css">
+
+    <script>
+        function log(message, type = 'INFO') {
+            const output = document.getElementById('debug-output');
+            const timestamp = new Date().toLocaleTimeString();
+            output.textContent += `\n[${timestamp}] [${type}] ${message}`;
+            output.scrollTop = output.scrollHeight;
+        }
+
+        function updateStatus(id, text, type) {
+            const element = document.getElementById(id);
+            if (element) {
+                const span = element.querySelector('span');
+                if (span) {
+                    span.textContent = text;
+                    element.className = `status ${type}`;
+                }
+            }
+        }
+
+        async function loadWidget() {
+            try {
+                log('Loading widget templates...');
+
+                // Load templates
+                const templateResponse = await fetch('assets/v2/templates.html');
+                if (!templateResponse.ok) {
+                    throw new Error(`Templates failed: ${templateResponse.status}`);
+                }
+
+                const templateHtml = await templateResponse.text();
+                document.getElementById('widget-container').innerHTML = templateHtml;
+                updateStatus('template-status', 'Loaded ✓', 'success');
+                log('Templates loaded successfully');
+
+                // Load core JS
+                log('Loading core JavaScript...');
+                await loadScript('assets/v2/core.js');
+                updateStatus('core-status', 'Loaded ✓', 'success');
+                log('Core JS loaded successfully');
+
+                // Load widget JS
+                log('Loading widget JavaScript...');
+                await loadScript('assets/v2/widget.js');
+                updateStatus('widget-status', 'Loaded ✓', 'success');
+                log('Widget JS loaded successfully');
+
+                // Check Turnstile
+                checkTurnstile();
+
+                // Check if widget is ready
+                setTimeout(checkWidgetReady, 2000);
+
+            } catch (error) {
+                log('Widget loading failed: ' + error.message, 'ERROR');
+                updateStatus('template-status', 'Failed ✗', 'error');
+            }
+        }
+
+        function loadScript(src) {
+            return new Promise((resolve, reject) => {
+                const script = document.createElement('script');
+                script.src = src;
+                script.onload = resolve;
+                script.onerror = () => reject(new Error(`Failed to load ${src}`));
+                document.head.appendChild(script);
+            });
+        }
+
+        function checkTurnstile() {
+            if (window.turnstile) {
+                updateStatus('turnstile-status', 'Available ✓', 'success');
+                log('Turnstile is available');
+            } else {
+                updateStatus('turnstile-status', 'Not Available ✗', 'warning');
+                log('Turnstile not available');
+                // Try again in 2 seconds
+                setTimeout(checkTurnstile, 2000);
+            }
+        }
+
+        function checkWidgetReady() {
+            log('Checking widget readiness...');
+
+            const checks = {
+                RebornChatbot: !!window.RebornChatbot,
+                RebornChatbotCore: !!window.RebornChatbotCore,
+                turnstile: !!window.turnstile
+            };
+
+            log('Widget availability: ' + JSON.stringify(checks, null, 2));
+
+            if (window.RebornChatbot) {
+                updateStatus('final-status', 'Ready ✓', 'success');
+                log('✅ Widget is ready and functional!');
+            } else if (window.RebornChatbotCore) {
+                updateStatus('final-status', 'Core Only ⚠', 'warning');
+                log('⚠️ Core loaded but widget not ready');
+            } else {
+                updateStatus('final-status', 'Not Ready ✗', 'error');
+                log('❌ Widget failed to initialize');
+            }
+        }
+
+        function testWidget() {
+            if (window.RebornChatbot) {
+                try {
+                    const status = window.RebornChatbot.getStatus();
+                    log('Widget test successful: ' + JSON.stringify(status, null, 2));
+                } catch (error) {
+                    log('Widget test failed: ' + error.message, 'ERROR');
+                }
+            } else {
+                log('Widget not available for testing', 'ERROR');
+            }
+        }
+
+        function openWidget() {
+            if (window.RebornChatbot) {
+                try {
+                    window.RebornChatbot.open();
+                    log('Widget opened successfully');
+                } catch (error) {
+                    log('Failed to open widget: ' + error.message, 'ERROR');
+                }
+            } else {
+                log('Widget not available to open', 'ERROR');
+            }
+        }
+
+        function clearDebug() {
+            document.getElementById('debug-output').textContent = '[CLEARED] Debug output cleared';
+        }
+
+        // Start loading when page is ready
+        document.addEventListener('DOMContentLoaded', () => {
+            log('DOM ready, starting widget load...');
+            loadWidget();
+        });
+    </script>
+</body>
+
+</html>
